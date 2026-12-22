@@ -1,0 +1,429 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly discoverable profile metadata (no PII) for a TGFY community member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Member display name." },
+        "handle": { "type": "string", "description": "Unique-style handle without spaces." },
+        "bio": { "type": "string", "description": "Short member bio." },
+        "websiteUrl": { "type": "string", "description": "Personal or ministry website URL." },
+        "accountPrivacy": {
+          "type": "string",
+          "enum": ["public", "private"],
+          "description": "Whether posts default to public or friends-only."
+        },
+        "searchable": { "type": "boolean", "description": "Whether the profile appears in member discovery." },
+        "officialCreator": { "type": "boolean", "description": "Verified TGFY studio curator badge." },
+        "suspended": { "type": "boolean", "description": "Whether Sovereign Admin has suspended this account from posting or going live." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "handle",
+        "accountPrivacy",
+        "searchable",
+        "officialCreator",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SocialPost": {
+      "title": "SocialPost",
+      "description": "A community post: designed Bible passage card, short video/photo, site share, or reflection thought.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorOfficial": { "type": "boolean" },
+        "postType": {
+          "type": "string",
+          "enum": ["SCRIPTURE_CARD", "MEDIA", "SITE_SHARE", "THOUGHT"]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "friends", "draft"]
+        },
+        "allowedViewerIds": {
+          "type": "array",
+          "description": "Author UID plus accepted friend UIDs for friends-only visibility (max 100)."
+        },
+        "reference": { "type": "string" },
+        "translation": { "type": "string" },
+        "verseText": { "type": "string" },
+        "devotionalNote": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": ["Grace", "Strength", "Peace", "Hope", "Wisdom", "Faith", "Community"]
+        },
+        "themeId": {
+          "type": "string",
+          "enum": [
+            "dawn_hills",
+            "olive_linen",
+            "starlit_midnight",
+            "sanctuary_arch",
+            "navy_gold",
+            "warm_parchment",
+            "sage_cream",
+            "terracotta_dusk"
+          ]
+        },
+        "fontStyle": { "type": "string", "enum": ["SERIF", "SANS", "ITALIC"] },
+        "textAlign": { "type": "string", "enum": ["CENTER", "LEFT"] },
+        "ornament": { "type": "string", "enum": ["CROSS_RAYS", "DIVIDER", "QUOTES", "NONE"] },
+        "showBrandMark": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "mediaUrl": { "type": "string", "description": "HTTPS URL, clip:// reference, or compressed data:image URI for uploaded photo/video." },
+        "mediaType": { "type": "string", "enum": ["", "image", "video"] },
+        "siteUrl": { "type": "string" },
+        "siteTitle": { "type": "string" },
+        "siteDescription": { "type": "string" },
+        "siteImageUrl": { "type": "string" },
+        "amenCount": { "type": "integer" },
+        "commentCount": { "type": "integer" },
+        "lastCommentId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "authorOfficial",
+        "postType",
+        "visibility",
+        "allowedViewerIds",
+        "category",
+        "themeId",
+        "fontStyle",
+        "textAlign",
+        "ornament",
+        "showBrandMark",
+        "featured",
+        "amenCount",
+        "commentCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "A reply on a social post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "postAuthorId": { "type": "string" },
+        "postVisibility": { "type": "string", "enum": ["public", "friends"] },
+        "allowedViewerIds": { "type": "array" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "postId",
+        "postAuthorId",
+        "postVisibility",
+        "allowedViewerIds",
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "text",
+        "createdAt"
+      ]
+    },
+    "FriendConnection": {
+      "title": "FriendConnection",
+      "description": "Friend request or accepted friendship between two members.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "fromHandle": { "type": "string" },
+        "toUid": { "type": "string" },
+        "toName": { "type": "string" },
+        "toHandle": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fromUid",
+        "fromName",
+        "fromHandle",
+        "toUid",
+        "toName",
+        "toHandle",
+        "participantUids",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSavedItem": {
+      "title": "UserSavedItem",
+      "description": "Tracks a reader's bookmarked or Amen-reacted post ID.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "createdAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized TGFY studio co-creator / moderator account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "addedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "addedBy", "createdAt"]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "Direct messaging thread between two TGFY members.",
+      "type": "object",
+      "properties": {
+        "user1Uid": { "type": "string" },
+        "user1Name": { "type": "string" },
+        "user1Handle": { "type": "string" },
+        "user2Uid": { "type": "string" },
+        "user2Name": { "type": "string" },
+        "user2Handle": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "user1Uid",
+        "user1Name",
+        "user1Handle",
+        "user2Uid",
+        "user2Name",
+        "user2Handle",
+        "participantUids",
+        "lastMessageText",
+        "lastMessageSenderId",
+        "lastMessageAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message inside a direct conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderHandle": { "type": "string" },
+        "text": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["", "image"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "conversationId",
+        "participantUids",
+        "senderId",
+        "senderName",
+        "senderHandle",
+        "text",
+        "createdAt"
+      ]
+    },
+    "LiveRoom": {
+      "title": "LiveRoom",
+      "description": "Real-time Go Live broadcast room with live camera frame relay, pinned verse, viewer counter, and live chat.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "hostHandle": { "type": "string" },
+        "hostOfficial": { "type": "boolean" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["Grace", "Strength", "Peace", "Hope", "Wisdom", "Faith", "Community"] },
+        "pinnedVerse": { "type": "string" },
+        "status": { "type": "string", "enum": ["live", "ended"] },
+        "visibility": { "type": "string", "enum": ["public", "friends"] },
+        "allowedViewerIds": { "type": "array" },
+        "viewerCount": { "type": "integer" },
+        "reactionCount": { "type": "integer" },
+        "liveFrameUrl": { "type": "string" },
+        "externalStreamUrl": { "type": "string" },
+        "isMuted": { "type": "boolean" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hostId",
+        "hostName",
+        "hostHandle",
+        "hostOfficial",
+        "title",
+        "category",
+        "status",
+        "visibility",
+        "allowedViewerIds",
+        "viewerCount",
+        "reactionCount",
+        "isMuted",
+        "startedAt",
+        "updatedAt"
+      ]
+    },
+    "LiveChatMessage": {
+      "title": "LiveChatMessage",
+      "description": "Real-time viewer message inside a Go Live broadcast room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderHandle": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderId", "senderName", "senderHandle", "text", "createdAt"]
+    },
+    "VideoClipMeta": {
+      "title": "VideoClipMeta",
+      "description": "Metadata for short video clips uploaded directly to Firestore chunks.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "totalChunks": { "type": "integer" },
+        "totalBytes": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["public", "friends"] },
+        "allowedViewerIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "mimeType", "totalChunks", "totalBytes", "visibility", "allowedViewerIds", "createdAt"]
+    },
+    "VideoClipChunk": {
+      "title": "VideoClipChunk",
+      "description": "Base64-encoded chunk of a short video clip.",
+      "type": "object",
+      "properties": {
+        "clipId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "index": { "type": "integer" },
+        "data": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public", "friends"] },
+        "allowedViewerIds": { "type": "array" }
+      },
+      "required": ["clipId", "ownerId", "index", "data", "visibility", "allowedViewerIds"]
+    },
+    "AppUpdateConfig": {
+      "title": "AppUpdateConfig",
+      "description": "Admin-managed latest app release notice and download URL displayed on all devices.",
+      "type": "object",
+      "properties": {
+        "versionCode": { "type": "integer" },
+        "versionName": { "type": "string" },
+        "title": { "type": "string" },
+        "releaseNotes": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["versionCode", "versionName", "title", "releaseNotes", "downloadUrl", "updatedBy", "updatedAt"]
+    },
+    "AppUpdateEntry": {
+      "title": "AppUpdateEntry",
+      "description": "Published release note entry displayed chronologically in the TGFY Updates Dashboard.",
+      "type": "object",
+      "properties": {
+        "versionCode": { "type": "integer" },
+        "versionName": { "type": "string" },
+        "title": { "type": "string" },
+        "releaseNotes": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "publishedBy": { "type": "string" },
+        "publishedByName": { "type": "string" },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["versionCode", "versionName", "title", "releaseNotes", "downloadUrl", "publishedBy", "publishedByName", "publishedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Publicly discoverable member profiles with accountPrivacy and Sovereign Admin suspension status."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/SocialPost" },
+      "description": "Community posts (Bible passage cards, short videos, photos, site uploads, and reflections)."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments on community posts."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendConnection" },
+      "description": "Friend requests and accepted friendships keyed by sorted UID pair."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ChatConversation" },
+      "description": "1-on-1 direct message conversations keyed by sorted UID pair."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a direct conversation."
+    },
+    "/liveRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/LiveRoom" },
+      "description": "Live broadcast rooms."
+    },
+    "/liveRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/LiveChatMessage" },
+      "description": "Live chat messages in a live room."
+    },
+    "/videoClips/{clipId}": {
+      "schema": { "$ref": "#/entities/VideoClipMeta" },
+      "description": "Metadata for chunked short video uploads."
+    },
+    "/videoClips/{clipId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/VideoClipChunk" },
+      "description": "Base64 chunks for short video uploads."
+    },
+    "/users/{userId}/bookmarks/{postId}": {
+      "schema": { "$ref": "#/entities/UserSavedItem" },
+      "description": "User-private bookmarked posts."
+    },
+    "/users/{userId}/amens/{postId}": {
+      "schema": { "$ref": "#/entities/UserSavedItem" },
+      "description": "User-private Amen reactions paired atomically with posts.amenCount."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Authorized TGFY studio moderators and co-creators."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppUpdateConfig" },
+      "description": "Latest app update announcement controlled by Sovereign Admin."
+    },
+    "/appUpdates/{updateId}": {
+      "schema": { "$ref": "#/entities/AppUpdateEntry" },
+      "description": "Immutable chronological release notes shown on the Updates Dashboard."
+    }
+  }
+}
