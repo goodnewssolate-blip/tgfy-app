@@ -35,9 +35,10 @@ const val BOOTSTRAPPED_ADMIN_EMAIL = "goodnewssolate@gmail.com"
 class TgfyRepository(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth = Firebase.auth,
-    private val storage: FirebaseStorage = Firebase.storage,
+    storage: FirebaseStorage? = null,
     private val appContext: Context? = null
 ) {
+    private val storage: FirebaseStorage by lazy { storage ?: Firebase.storage }
     constructor(context: Context) : this(
         db = FirebaseFirestore.getInstance(
             context.applicationContext.getString(R.string.firestore_database_id)

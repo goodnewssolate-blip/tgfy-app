@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,9 +72,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -131,6 +134,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class AppTab {
     FEED,
@@ -200,20 +204,41 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppNavigation(
-    auth: FirebaseAuth = Firebase.auth,
+    authProvider: () -> FirebaseAuth = { Firebase.auth },
     pendingDeepLink: DeepLinkTarget? = null,
     onConsumeDeepLink: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    var showIntro by rememberSaveable { mutableStateOf(pendingDeepLink == null) }
     val appContext = context.applicationContext
+    val credentialManager by remember(context) { lazy { CredentialManager.create(context) } }
+    var authInstance by remember { mutableStateOf<FirebaseAuth?>(null) }
+    var currentUser by remember { mutableStateOf<FirebaseUser?>(null) }
+    var authInitialized by remember { mutableStateOf(false) }
+    var showIntro by rememberSaveable { mutableStateOf(pendingDeepLink == null) }
     val networkOnline by remember(appContext) { observeIsOnline(appContext) }
         .collectAsStateWithLifecycle(initialValue = true)
     var manualOnlineCheck by remember { mutableStateOf(true) }
     var dismissedOfflineOverlay by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        // Yield until Frame 0 completes so Firebase/Firestore warm-up never blocks SurfaceSyncGroup.
+        withFrameNanos { }
+        val resolvedAuth = withContext(Dispatchers.IO) {
+            val a = authProvider()
+            runCatching {
+                val databaseId = appContext.getString(R.string.firestore_database_id)
+                FirebaseFirestore.getInstance(databaseId)
+            }
+            a
+        }
+        authInstance = resolvedAuth
+        currentUser = resolvedAuth.currentUser
+        authInitialized = true
+        resolvedAuth.authStateFlow().collect { user ->
+            currentUser = user
+        }
+    }
 
     LaunchedEffect(networkOnline) {
         manualOnlineCheck = networkOnline
@@ -228,10 +253,11 @@ fun AppNavigation(
         }
     }
 
-    LaunchedEffect(showIntro, currentUser == null) {
-        if (!showIntro && auth.currentUser == null) {
+    LaunchedEffect(showIntro, authInitialized, currentUser == null) {
+        val resolvedAuth = authInstance ?: return@LaunchedEffect
+        if (!showIntro && authInitialized && resolvedAuth.currentUser == null) {
             delay(250L)
-            if (auth.currentUser == null) {
+            if (resolvedAuth.currentUser == null) {
                 attemptAutoSignIn(
                     context = context,
                     credentialManager = credentialManager,
@@ -247,6 +273,12 @@ fun AppNavigation(
         if (showIntro) {
             TgfyIntroScreen(
                 onIntroFinished = { showIntro = false }
+            )
+        } else if (!authInitialized) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
             )
         } else {
             val user = currentUser
@@ -364,13 +396,19 @@ fun TgfyMainShell(
     var editingPost by remember { mutableStateOf<SocialPost?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    var appliedVersionCode by remember(uid) {
-        mutableStateOf(LocalUpdateState.getAppliedVersionCode(context, BuildConfig.VERSION_CODE))
+    var appliedVersionCode by remember(uid) { mutableStateOf(BuildConfig.VERSION_CODE) }
+    var appliedVersionName by remember(uid) { mutableStateOf(BuildConfig.VERSION_NAME) }
+    var localVersionLoaded by remember(uid) { mutableStateOf(false) }
+    LaunchedEffect(uid) {
+        val (savedCode, savedName) = withContext(Dispatchers.IO) {
+            LocalUpdateState.getAppliedVersionCode(context, BuildConfig.VERSION_CODE) to
+                LocalUpdateState.getAppliedVersionName(context, BuildConfig.VERSION_NAME)
+        }
+        appliedVersionCode = savedCode
+        appliedVersionName = savedName
+        localVersionLoaded = true
     }
-    var appliedVersionName by remember(uid) {
-        mutableStateOf(LocalUpdateState.getAppliedVersionName(context, BuildConfig.VERSION_NAME))
-    }
-    val hasNewAppUpdate = appUpdateConfig != null && appUpdateConfig!!.versionCode > appliedVersionCode
+    val hasNewAppUpdate = localVersionLoaded && appUpdateConfig != null && appUpdateConfig!!.versionCode > appliedVersionCode
 
     LaunchedEffect(pendingDeepLink, uid) {
         val target = pendingDeepLink ?: return@LaunchedEffect
@@ -401,8 +439,9 @@ fun TgfyMainShell(
         friendConnections.count { it.statusEnum() == FriendStatus.PENDING && it.toUid == uid }
     }
 
-    var lastNotifiedUpdateVersion by rememberSaveable { mutableStateOf(appliedVersionCode.toLong()) }
-    LaunchedEffect(appUpdateConfig?.versionCode, appliedVersionCode) {
+    var lastNotifiedUpdateVersion by rememberSaveable { mutableStateOf(BuildConfig.VERSION_CODE.toLong()) }
+    LaunchedEffect(appUpdateConfig?.versionCode, appliedVersionCode, localVersionLoaded) {
+        if (!localVersionLoaded) return@LaunchedEffect
         val cfg = appUpdateConfig ?: return@LaunchedEffect
         if (cfg.versionCode > lastNotifiedUpdateVersion && cfg.versionCode > appliedVersionCode) {
             lastNotifiedUpdateVersion = cfg.versionCode

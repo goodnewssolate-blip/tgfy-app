@@ -78,44 +78,18 @@ fun TgfyIntroScreen(
 ) {
     var step by remember { mutableIntStateOf(0) }
     var showBoldLockup by remember { mutableStateOf(false) }
+    var animationsReady by remember { mutableStateOf(false) }
 
     val emblemScale = remember { Animatable(0.6f) }
     val emblemAlpha = remember { Animatable(0f) }
     val rippleProgress = remember { Animatable(0f) }
     val lineProgress = remember { Animatable(0f) }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "intro_orbit")
-    val outerOrbit = infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 12000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "outer_orbit"
-    )
-    val innerOrbit = infiniteTransition.animateFloat(
-        initialValue = 360f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 8000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "inner_orbit"
-    )
-    val haloPulse = infiniteTransition.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "halo_pulse"
-    )
-
     LaunchedEffect(Unit) {
-        // Yield until the first frame has synced with SurfaceSyncGroup before launching animations.
+        // Yield two frames so the initial SurfaceSyncGroup transaction completes before starting animations or GPU layers.
         withFrameNanos { }
+        withFrameNanos { }
+        animationsReady = true
         launch { emblemAlpha.animateTo(1f, animationSpec = tween(420, easing = FastOutSlowInEasing)) }
         launch {
             emblemScale.animateTo(
@@ -168,43 +142,13 @@ fun TgfyIntroScreen(
         modifier = modifier
             .fillMaxSize()
             .background(backgroundBrush)
-            .drawWithCache {
-                val cx = size.width / 2f
-                val cy = size.height * 0.43f
-                val stroke = 1.dp.toPx()
-                val lineColor = Color.White.copy(alpha = 0.06f)
-                onDrawBehind {
-                    drawLine(lineColor, Offset(0f, cy), Offset(size.width, cy), stroke)
-                    drawLine(lineColor, Offset(cx, 0f), Offset(cx, size.height), stroke)
-                }
-            }
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .testTag("tgfy_intro_screen")
     ) {
-        // GPU-composited radial spotlight (cached once, scaled strictly via graphicsLayer)
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .size(320.dp)
-                .graphicsLayer {
-                    val s = haloPulse.value
-                    scaleX = s
-                    scaleY = s
-                    translationY = -48.dp.toPx()
-                }
-                .drawWithCache {
-                    val haloCenter = Offset(size.width / 2f, size.height / 2f)
-                    val radius = size.minDimension / 2f
-                    val brush = Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
-                        center = haloCenter,
-                        radius = radius
-                    )
-                    onDrawBehind {
-                        drawCircle(brush = brush, radius = radius, center = haloCenter)
-                    }
-                }
-        )
+        if (animationsReady) {
+            IntroArchitecturalHairlines()
+            IntroRadialSpotlight(modifier = Modifier.align(Alignment.Center))
+        }
 
         Column(
             modifier = Modifier
@@ -213,66 +157,14 @@ fun TgfyIntroScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Orbiting dual monochrome rings framing the TGFY monogram (drawn once, rotated on GPU)
+            // Orbiting dual monochrome rings framing the TGFY monogram (composed after Frame 0 settles)
             Box(
                 modifier = Modifier.size(156.dp),
                 contentAlignment = Alignment.Center
             ) {
-                // One-shot crisp white ripple ring (GPU scale & alpha)
-                Box(
-                    modifier = Modifier
-                        .size(144.dp)
-                        .graphicsLayer {
-                            val p = rippleProgress.value
-                            val s = 0.72f + p * 0.85f
-                            scaleX = s
-                            scaleY = s
-                            alpha = (1f - p).coerceIn(0f, 1f) * 0.45f
-                        }
-                        .border(BorderStroke(2.dp, Color.White), CircleShape)
-                )
-
-                // Outer orbiting arc
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { rotationZ = outerOrbit.value }
-                        .drawWithCache {
-                            val stroke = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
-                            val diameter = size.minDimension - 8.dp.toPx()
-                            val topLeft = Offset(
-                                (size.width - diameter) / 2f,
-                                (size.height - diameter) / 2f
-                            )
-                            val arcSize = Size(diameter, diameter)
-                            val c1 = Color.White.copy(alpha = 0.55f)
-                            val c2 = Color.White.copy(alpha = 0.25f)
-                            onDrawBehind {
-                                drawArc(c1, 0f, 110f, false, topLeft, arcSize, style = stroke)
-                                drawArc(c2, 180f, 80f, false, topLeft, arcSize, style = stroke)
-                            }
-                        }
-                )
-
-                // Inner counter-orbiting arc
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { rotationZ = innerOrbit.value }
-                        .drawWithCache {
-                            val stroke = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
-                            val diameter = size.minDimension - 28.dp.toPx()
-                            val topLeft = Offset(
-                                (size.width - diameter) / 2f,
-                                (size.height - diameter) / 2f
-                            )
-                            val arcSize = Size(diameter, diameter)
-                            val c = Color.White.copy(alpha = 0.4f)
-                            onDrawBehind {
-                                drawArc(c, 45f, 120f, false, topLeft, arcSize, style = stroke)
-                            }
-                        }
-                )
+                if (animationsReady) {
+                    IntroOrbitRings(rippleProgress = rippleProgress.value)
+                }
 
                 AsyncDrawableImage(
                     resId = R.drawable.tgfy_monogram_logo_bw,
@@ -281,10 +173,14 @@ fun TgfyIntroScreen(
                     modifier = Modifier
                         .size(106.dp)
                         .graphicsLayer {
-                            val s = emblemScale.value
-                            scaleX = s
-                            scaleY = s
-                            alpha = emblemAlpha.value
+                            if (animationsReady) {
+                                val s = emblemScale.value
+                                scaleX = s
+                                scaleY = s
+                                alpha = emblemAlpha.value
+                            } else {
+                                alpha = 0f
+                            }
                         }
                         .clip(CircleShape)
                         .border(BorderStroke(2.dp, Color.White.copy(alpha = 0.9f)), CircleShape)
@@ -416,7 +312,7 @@ private fun IntroKineticLetter(
     Text(
         text = letter,
         fontFamily = PlayfairDisplayFontFamily,
-        fontWeight = FontWeight.Black,
+        fontWeight = FontWeight.Bold,
         fontSize = 48.sp,
         color = Color.White,
         modifier = Modifier.graphicsLayer {
@@ -426,6 +322,135 @@ private fun IntroKineticLetter(
             scaleY = s
             this.alpha = alpha.value
         }
+    )
+}
+
+@Composable
+private fun IntroArchitecturalHairlines() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .drawWithCache {
+                val cx = size.width / 2f
+                val cy = size.height * 0.43f
+                val stroke = 1.dp.toPx()
+                val lineColor = Color.White.copy(alpha = 0.06f)
+                onDrawBehind {
+                    drawLine(lineColor, Offset(0f, cy), Offset(size.width, cy), stroke)
+                    drawLine(lineColor, Offset(cx, 0f), Offset(cx, size.height), stroke)
+                }
+            }
+    )
+}
+
+@Composable
+private fun IntroRadialSpotlight(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "intro_halo")
+    val haloPulse = infiniteTransition.animateFloat(
+        initialValue = 0.9f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "halo_pulse"
+    )
+    Box(
+        modifier = modifier
+            .size(320.dp)
+            .graphicsLayer {
+                val s = haloPulse.value
+                scaleX = s
+                scaleY = s
+                translationY = -48.dp.toPx()
+            }
+            .drawWithCache {
+                val haloCenter = Offset(size.width / 2f, size.height / 2f)
+                val radius = size.minDimension / 2f
+                val brush = Brush.radialGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
+                    center = haloCenter,
+                    radius = radius
+                )
+                onDrawBehind {
+                    drawCircle(brush = brush, radius = radius, center = haloCenter)
+                }
+            }
+    )
+}
+
+@Composable
+private fun IntroOrbitRings(rippleProgress: Float) {
+    val infiniteTransition = rememberInfiniteTransition(label = "intro_orbit")
+    val outerOrbit = infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 12000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "outer_orbit"
+    )
+    val innerOrbit = infiniteTransition.animateFloat(
+        initialValue = 360f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 8000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "inner_orbit"
+    )
+
+    Box(
+        modifier = Modifier
+            .size(144.dp)
+            .graphicsLayer {
+                val s = 0.72f + rippleProgress * 0.85f
+                scaleX = s
+                scaleY = s
+                alpha = (1f - rippleProgress).coerceIn(0f, 1f) * 0.45f
+            }
+            .border(BorderStroke(2.dp, Color.White), CircleShape)
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { rotationZ = outerOrbit.value }
+            .drawWithCache {
+                val stroke = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
+                val diameter = size.minDimension - 8.dp.toPx()
+                val topLeft = Offset(
+                    (size.width - diameter) / 2f,
+                    (size.height - diameter) / 2f
+                )
+                val arcSize = Size(diameter, diameter)
+                val c1 = Color.White.copy(alpha = 0.55f)
+                val c2 = Color.White.copy(alpha = 0.25f)
+                onDrawBehind {
+                    drawArc(c1, 0f, 110f, false, topLeft, arcSize, style = stroke)
+                    drawArc(c2, 180f, 80f, false, topLeft, arcSize, style = stroke)
+                }
+            }
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { rotationZ = innerOrbit.value }
+            .drawWithCache {
+                val stroke = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                val diameter = size.minDimension - 28.dp.toPx()
+                val topLeft = Offset(
+                    (size.width - diameter) / 2f,
+                    (size.height - diameter) / 2f
+                )
+                val arcSize = Size(diameter, diameter)
+                val c = Color.White.copy(alpha = 0.4f)
+                onDrawBehind {
+                    drawArc(c, 45f, 120f, false, topLeft, arcSize, style = stroke)
+                }
+            }
     )
 }
 
