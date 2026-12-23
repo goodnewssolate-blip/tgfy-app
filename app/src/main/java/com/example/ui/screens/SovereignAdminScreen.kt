@@ -76,11 +76,21 @@ import com.example.data.SocialPost
 import com.example.data.UserProfile
 import com.example.ui.components.MemberAvatarBadge
 import com.example.ui.theme.CrimsonError
+import androidx.compose.material.icons.filled.WorkspacePremium
+import com.example.data.SovereignBadge
+import com.example.ui.components.AwardBadgeDialog
+import com.example.ui.components.BadgesFlowRow
+import com.example.ui.components.SovereignBadgeChip
+import com.example.ui.theme.TgfyGold
+import com.example.ui.theme.TgfyGoldRich
+import com.example.ui.theme.TgfyGoldSoft
+import com.example.ui.theme.TgfyRed
 
 enum class SovereignTab(val label: String) {
     ACCOUNTS("Accounts"),
     POSTS("Posts"),
     LIVE("Live"),
+    BADGES("Badges"),
     UPDATE("Update")
 }
 
@@ -109,7 +119,12 @@ fun SovereignAdminScreen(
     initialTab: SovereignTab = SovereignTab.ACCOUNTS,
     onOpenUpdatesDashboard: () -> Unit = {},
     onPublishAppUpdate: (Long, String, String, String, String, Boolean) -> Unit = { _, _, _, _, _, _ -> },
-    onDeleteAppUpdate: (String) -> Unit = {}
+    onDeleteAppUpdate: (String) -> Unit = {},
+    allBadges: List<SovereignBadge> = emptyList(),
+    badgesByUid: Map<String, List<SovereignBadge>> = emptyMap(),
+    isSavingGrowth: Boolean = false,
+    onAwardBadge: (UserProfile, String, String, String, () -> Unit) -> Unit = { _, _, _, _, _ -> },
+    onRevokeBadge: (String) -> Unit = {}
 ) {
     BackHandler(onBack = onBack)
 
@@ -117,6 +132,7 @@ fun SovereignAdminScreen(
     var searchQuery by remember { mutableStateOf("") }
     var accountToWipe by remember { mutableStateOf<UserProfile?>(null) }
     var accountToSuspend by remember { mutableStateOf<UserProfile?>(null) }
+    var accountToAwardBadge by remember { mutableStateOf<UserProfile?>(null) }
     var postToDelete by remember { mutableStateOf<SocialPost?>(null) }
     var showTeamDialog by remember { mutableStateOf(false) }
 
@@ -231,6 +247,7 @@ fun SovereignAdminScreen(
                             SovereignTab.ACCOUNTS -> "Accounts"
                             SovereignTab.POSTS -> "Posts"
                             SovereignTab.LIVE -> "Live"
+                            SovereignTab.BADGES -> "Badges"
                             SovereignTab.UPDATE -> "Update"
                         }
                         SegmentedButton(
@@ -345,6 +362,15 @@ fun SovereignAdminScreen(
                                         }
                                     }
 
+                                    val acctBadges = badgesByUid[profile.uid].orEmpty()
+                                    if (acctBadges.isNotEmpty()) {
+                                        BadgesFlowRow(
+                                            badges = acctBadges,
+                                            canRevoke = true,
+                                            onRevoke = onRevokeBadge
+                                        )
+                                    }
+
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -392,6 +418,26 @@ fun SovereignAdminScreen(
                                                 Text(if (profile.suspended) "Restore" else "Suspend", maxLines = 1)
                                             }
                                         }
+                                    }
+
+                                    OutlinedButton(
+                                        onClick = { accountToAwardBadge = profile },
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(1.dp, TgfyGold),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(46.dp)
+                                            .minimumInteractiveComponentSize()
+                                            .testTag("award_badge_${profile.uid}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.WorkspacePremium,
+                                            contentDescription = null,
+                                            tint = TgfyGoldRich,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("Award Growth Badge", color = TgfyRed, fontWeight = FontWeight.Bold)
                                     }
 
                                     if (count > 0 && !isSelf) {
@@ -541,6 +587,97 @@ fun SovereignAdminScreen(
                                             Icon(Icons.Filled.StopCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text("Force End")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    SovereignTab.BADGES -> {
+                        item(key = "badges_header_info") {
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = TgfyGoldSoft,
+                                border = BorderStroke(1.dp, TgfyGold),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = "Sovereign Badge Rewards (${allBadges.size})",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "Open the Accounts tab (or any Challenge Leaderboard) to award prestigious badges to outstanding members and hosts.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
+                        if (allBadges.isEmpty()) {
+                            item(key = "no_badges_awarded") {
+                                Surface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = "No badges awarded yet. Reward your first top contributor from Accounts or a Challenge Leaderboard!",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(20.dp)
+                                    )
+                                }
+                            }
+                        } else {
+                            items(allBadges, key = { it.id }) { badge ->
+                                Surface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, TgfyGold.copy(alpha = 0.6f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(14.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            SovereignBadgeChip(badge = badge)
+                                            Text(
+                                                text = "${badge.recipientName} (@${badge.recipientHandle})",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            if (badge.reason.isNotBlank()) {
+                                                Text(
+                                                    text = badge.reason,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        IconButton(
+                                            onClick = { onRevokeBadge(badge.id) },
+                                            modifier = Modifier.minimumInteractiveComponentSize()
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Filled.DeleteOutline,
+                                                contentDescription = "Revoke badge",
+                                                tint = MaterialTheme.colorScheme.error
+                                            )
                                         }
                                     }
                                 }
@@ -847,6 +984,17 @@ fun SovereignAdminScreen(
             onDismiss = { showTeamDialog = false },
             onAdd = onAddCoCreator,
             onRemove = onRemoveCoCreator
+        )
+    }
+
+    accountToAwardBadge?.let { recipient ->
+        AwardBadgeDialog(
+            recipient = recipient,
+            isSaving = isSavingGrowth,
+            onDismiss = { accountToAwardBadge = null },
+            onAward = { key, title, reason ->
+                onAwardBadge(recipient, key, title, reason) { accountToAwardBadge = null }
+            }
         )
     }
 }

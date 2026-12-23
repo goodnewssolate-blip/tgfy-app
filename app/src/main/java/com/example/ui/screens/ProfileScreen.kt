@@ -78,6 +78,11 @@ import com.example.data.UserProfile
 import com.example.ui.components.MemberAvatarBadge
 import com.example.ui.components.SocialPostCard
 import com.example.ui.components.normalizeSiteUrl
+import androidx.compose.material.icons.filled.EmojiEvents
+import com.example.data.GrowthRankSummary
+import com.example.data.SovereignBadge
+import com.example.ui.components.BadgesFlowRow
+import com.example.ui.components.GrowthRankPill
 
 enum class MyPostsFilter(val label: String) {
     ALL("All"),
@@ -121,6 +126,9 @@ fun ProfileScreen(
     appUpdateConfig: AppUpdateConfig? = null,
     currentVersionCode: Int = 1,
     onOpenAppUpdate: () -> Unit = {},
+    rankSummary: GrowthRankSummary? = null,
+    myBadges: List<SovereignBadge> = emptyList(),
+    onOpenGrowthHub: (GrowthHubTab) -> Unit = {},
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -222,6 +230,17 @@ fun ProfileScreen(
                                     .testTag("edit_profile_button")
                             ) {
                                 Icon(Icons.Filled.Edit, contentDescription = "Edit profile")
+                            }
+                        }
+
+                        if (rankSummary != null || myBadges.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                rankSummary?.let { summary ->
+                                    GrowthRankPill(rank = summary.rank, points = summary.points)
+                                }
+                                if (myBadges.isNotEmpty()) {
+                                    BadgesFlowRow(badges = myBadges)
+                                }
                             }
                         }
 
@@ -422,6 +441,20 @@ fun ProfileScreen(
                             Icon(Icons.Filled.Bookmark, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Saved Posts (${bookmarkIds.size})")
+                        }
+
+                        FilledTonalButton(
+                            onClick = { onOpenGrowthHub(GrowthHubTab.HABITS) },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .minimumInteractiveComponentSize()
+                                .testTag("profile_growth_hub_button")
+                        ) {
+                            Icon(Icons.Filled.EmojiEvents, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Growth Hub, Challenges & Reminders")
                         }
 
                         FilledTonalButton(

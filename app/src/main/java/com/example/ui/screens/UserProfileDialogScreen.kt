@@ -68,6 +68,13 @@ import com.example.data.UserProfile
 import com.example.ui.components.MemberAvatarBadge
 import com.example.ui.components.SocialPostCard
 import com.example.ui.components.normalizeSiteUrl
+import androidx.compose.material.icons.filled.WorkspacePremium
+import com.example.data.SovereignBadge
+import com.example.ui.components.AwardBadgeDialog
+import com.example.ui.components.BadgesFlowRow
+import com.example.ui.theme.TgfyGold
+import com.example.ui.theme.TgfyGoldRich
+import com.example.ui.theme.TgfyRed
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,11 +99,16 @@ fun UserProfileDialogScreen(
     onDeleteAllPostsByAccount: (UserProfile) -> Unit = {},
     onSetAccountSuspended: (UserProfile, Boolean) -> Unit = { _, _ -> },
     onSetAccountOfficial: (UserProfile, Boolean) -> Unit = { _, _ -> },
+    userBadges: List<SovereignBadge> = emptyList(),
+    isSavingGrowth: Boolean = false,
+    onAwardBadge: (UserProfile, String, String, String, () -> Unit) -> Unit = { _, _, _, _, _ -> },
+    onRevokeBadge: (String) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     BackHandler(onBack = onBack)
     val uriHandler = LocalUriHandler.current
     var showWipeConfirm by remember { mutableStateOf(false) }
+    var showAwardBadgeDialog by remember { mutableStateOf(false) }
     val isFriend = connection?.statusEnum() == FriendStatus.ACCEPTED
     val canSeePrivateContent = isAdmin || !profile.isPrivateAccount() || isFriend || profile.uid == currentUserId
 
@@ -176,6 +188,14 @@ fun UserProfileDialogScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                        }
+
+                        if (userBadges.isNotEmpty()) {
+                            BadgesFlowRow(
+                                badges = userBadges,
+                                canRevoke = isAdmin,
+                                onRevoke = onRevokeBadge
+                            )
                         }
 
                         if (profile.bio.isNotBlank()) {
@@ -338,6 +358,28 @@ fun UserProfileDialogScreen(
                                     Text(if (profile.officialCreator) "Unverify" else "Verify Badge")
                                 }
                             }
+                            Button(
+                                onClick = { showAwardBadgeDialog = true },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = TgfyRed,
+                                    contentColor = androidx.compose.ui.graphics.Color.White
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("user_profile_award_badge_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.WorkspacePremium,
+                                    contentDescription = null,
+                                    tint = TgfyGold,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Award Growth Badge")
+                            }
                             if (authorPosts.isNotEmpty()) {
                                 Button(
                                     onClick = { showWipeConfirm = true },
@@ -438,6 +480,17 @@ fun UserProfileDialogScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showWipeConfirm = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showAwardBadgeDialog && isAdmin) {
+        AwardBadgeDialog(
+            recipient = profile,
+            isSaving = isSavingGrowth,
+            onDismiss = { showAwardBadgeDialog = false },
+            onAward = { key, title, reason ->
+                onAwardBadge(profile, key, title, reason) { showAwardBadgeDialog = false }
             }
         )
     }

@@ -362,6 +362,91 @@
         "publishedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["versionCode", "versionName", "title", "releaseNotes", "downloadUrl", "publishedBy", "publishedByName", "publishedAt"]
+    },
+    "GrowthHabit": {
+      "title": "GrowthHabit",
+      "description": "Personal daily habit tracked by a user with live streak counts.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["Grace", "Strength", "Peace", "Hope", "Wisdom", "Faith", "Community"] },
+        "targetDays": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "bestStreak": { "type": "integer" },
+        "totalCheckIns": { "type": "integer" },
+        "lastCheckInDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "targetDays", "currentStreak", "bestStreak", "totalCheckIns", "lastCheckInDate", "createdAt", "updatedAt"]
+    },
+    "GrowthChallenge": {
+      "title": "GrowthChallenge",
+      "description": "User-hosted personalized community growth challenge that members can join and follow daily.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "hostHandle": { "type": "string" },
+        "hostOfficial": { "type": "boolean" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["Grace", "Strength", "Peace", "Hope", "Wisdom", "Faith", "Community"] },
+        "durationDays": { "type": "integer" },
+        "participantCount": { "type": "integer" },
+        "totalCheckIns": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostName", "hostHandle", "hostOfficial", "title", "description", "category", "durationDays", "participantCount", "totalCheckIns", "status", "createdAt", "updatedAt"]
+    },
+    "ChallengeParticipant": {
+      "title": "ChallengeParticipant",
+      "description": "Participant progress entry inside a user-hosted growth challenge.",
+      "type": "object",
+      "properties": {
+        "challengeId": { "type": "string" },
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "checkInDays": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "lastCheckInDate": { "type": "string" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengeId", "uid", "displayName", "handle", "checkInDays", "currentStreak", "lastCheckInDate", "joinedAt", "updatedAt"]
+    },
+    "JoinedChallengeMarker": {
+      "title": "JoinedChallengeMarker",
+      "description": "User-private index of joined challenge IDs and today check-in state.",
+      "type": "object",
+      "properties": {
+        "challengeId": { "type": "string" },
+        "lastCheckInDate": { "type": "string" },
+        "checkInDays": { "type": "integer" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengeId", "lastCheckInDate", "checkInDays", "joinedAt"]
+    },
+    "SovereignBadge": {
+      "title": "SovereignBadge",
+      "description": "Prestigious growth badge awarded by the Sovereign Admin to an outstanding account.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "recipientHandle": { "type": "string" },
+        "badgeKey": { "type": "string" },
+        "title": { "type": "string" },
+        "reason": { "type": "string" },
+        "awardedByUid": { "type": "string" },
+        "awardedByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "recipientName", "recipientHandle", "badgeKey", "title", "reason", "awardedByUid", "awardedByName", "createdAt"]
     }
   },
   "firestore": {
@@ -424,6 +509,26 @@
     "/appUpdates/{updateId}": {
       "schema": { "$ref": "#/entities/AppUpdateEntry" },
       "description": "Immutable chronological release notes shown on the Updates Dashboard."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/GrowthHabit" },
+      "description": "User-private daily growth habits and streak counters."
+    },
+    "/users/{userId}/joinedChallenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/JoinedChallengeMarker" },
+      "description": "User-private index of joined community challenges."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/GrowthChallenge" },
+      "description": "User-hosted personalized growth challenges."
+    },
+    "/challenges/{challengeId}/participants/{participantUid}": {
+      "schema": { "$ref": "#/entities/ChallengeParticipant" },
+      "description": "Participant streak and check-in progress in a growth challenge."
+    },
+    "/userBadges/{badgeId}": {
+      "schema": { "$ref": "#/entities/SovereignBadge" },
+      "description": "Prestigious badges awarded exclusively by Sovereign Admin."
     }
   }
 }

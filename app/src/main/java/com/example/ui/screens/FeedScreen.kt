@@ -65,9 +65,18 @@ import com.example.ui.components.SocialPostCard
 import com.example.ui.theme.TgfyAmberBlend
 import com.example.ui.theme.TgfyGold
 import com.example.ui.theme.TgfyGoldBright
+import com.example.ui.theme.TgfyGoldRich
+import com.example.ui.theme.TgfyGoldSoft
 import com.example.ui.theme.TgfyRed
 import com.example.ui.theme.TgfyRedDeep
 import com.example.viewmodel.FeedScope
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.width
+import com.example.data.GrowthRankSummary
 
 @Composable
 fun FeedScreen(
@@ -91,6 +100,10 @@ fun FeedScreen(
     appUpdateConfig: AppUpdateConfig? = null,
     currentVersionCode: Int = 1,
     onOpenAppUpdate: () -> Unit = {},
+    rankSummary: GrowthRankSummary? = null,
+    bestStreak: Long = 0L,
+    activeChallengeCount: Int = 0,
+    onOpenGrowthHub: (GrowthHubTab) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val hasNewUpdate = appUpdateConfig != null && appUpdateConfig.versionCode > currentVersionCode
@@ -155,6 +168,105 @@ fun FeedScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.White.copy(alpha = 0.88f)
                         )
+                    }
+                }
+            }
+
+            item(key = "growth_hub_quick_card") {
+                Surface(
+                    onClick = { onOpenGrowthHub(GrowthHubTab.HABITS) },
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.2.dp, TgfyGold.copy(alpha = 0.7f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("feed_growth_hub_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Brush.linearGradient(listOf(TgfyRed, TgfyAmberBlend, TgfyGoldRich))
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.EmojiEvents,
+                                    contentDescription = "Growth Hub",
+                                    tint = TgfyGoldBright,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (rankSummary != null) {
+                                        "Growth Hub • ${rankSummary.rank.title}"
+                                    } else {
+                                        "Growth Hub"
+                                    },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Streak: ${bestStreak}d • $activeChallengeCount active ${if (activeChallengeCount == 1) "challenge" else "challenges"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilledTonalButton(
+                                onClick = { onOpenGrowthHub(GrowthHubTab.HABITS) },
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("feed_open_habits_button")
+                            ) {
+                                Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Habits", maxLines = 1, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
+                            FilledTonalButton(
+                                onClick = { onOpenGrowthHub(GrowthHubTab.CHALLENGES) },
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("feed_open_challenges_button")
+                            ) {
+                                Icon(Icons.Filled.EmojiEvents, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Challenges", maxLines = 1, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
+                            OutlinedButton(
+                                onClick = { onOpenGrowthHub(GrowthHubTab.RANKS) },
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("feed_open_reminders_button")
+                            ) {
+                                Icon(Icons.Filled.Alarm, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Alerts", maxLines = 1, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
                 }
             }

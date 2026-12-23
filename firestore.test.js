@@ -472,5 +472,143 @@ test("App updates dashboard history is readable by signed-in users and managed o
   await assertSucceeds(adminDb.collection("appUpdates").doc("upd_1").delete());
 });
 
+test("Personal habits and joined challenge markers are strictly owner-only", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 500);
+
+  const habitPayload = {
+    ownerId: ALICE_UID,
+    title: "Read 20 pages",
+    category: "Wisdom",
+    targetDays: 30,
+    currentStreak: 0,
+    bestStreak: 0,
+    totalCheckIns: 0,
+    lastCheckInDate: "",
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await assertSucceeds(aliceDb.collection("users").doc(ALICE_UID).collection("habits").doc("hab_1").set(habitPayload));
+  await assertFails(bobDb.collection("users").doc(ALICE_UID).collection("habits").doc("hab_1").get());
+  await assertFails(bobDb.collection("users").doc(ALICE_UID).collection("habits").doc("hab_2").set({ ...habitPayload, ownerId: BOB_UID }));
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("habits").doc("hab_1").update({
+      currentStreak: 1,
+      bestStreak: 1,
+      totalCheckIns: 1,
+      lastCheckInDate: "2026-12-23",
+      updatedAt: new Date(Date.now() - 100),
+    })
+  );
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("habits").doc("hab_1").update({
+      ownerId: BOB_UID,
+      updatedAt: new Date(Date.now() - 100),
+    })
+  );
+});
+
+test("User-hosted growth challenges support community joins and atomic check-ins", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 500);
+
+  const challengeRef = aliceDb.collection("challenges").doc("ch_1");
+  const aliceBatch = aliceDb.batch();
+  aliceBatch.set(challengeRef, {
+    hostId: ALICE_UID,
+    hostName: "Alice",
+    hostHandle: "alice",
+    hostOfficial: false,
+    title: "7-Day Deep Focus",
+    description: "No distractions for 60 minutes every morning.",
+    category: "Strength",
+    durationDays: 7,
+    participantCount: 1,
+    totalCheckIns: 0,
+    status: "active",
+    createdAt: now,
+    updatedAt: now,
+  });
+  aliceBatch.set(challengeRef.collection("participants").doc(ALICE_UID), {
+    challengeId: "ch_1",
+    uid: ALICE_UID,
+    displayName: "Alice",
+    handle: "alice",
+    checkInDays: 0,
+    currentStreak: 0,
+    lastCheckInDate: "",
+    joinedAt: now,
+    updatedAt: now,
+  });
+  aliceBatch.set(aliceDb.collection("users").doc(ALICE_UID).collection("joinedChallenges").doc("ch_1"), {
+    challengeId: "ch_1",
+    lastCheckInDate: "",
+    checkInDays: 0,
+    joinedAt: now,
+  });
+  await assertSucceeds(aliceBatch.commit());
+
+  // Bob joins atomically
+  const bobJoinBatch = bobDb.batch();
+  bobJoinBatch.set(bobDb.collection("challenges").doc("ch_1").collection("participants").doc(BOB_UID), {
+    challengeId: "ch_1",
+    uid: BOB_UID,
+    displayName: "Bob",
+    handle: "bob",
+    checkInDays: 0,
+    currentStreak: 0,
+    lastCheckInDate: "",
+    joinedAt: now,
+    updatedAt: now,
+  });
+  bobJoinBatch.set(bobDb.collection("users").doc(BOB_UID).collection("joinedChallenges").doc("ch_1"), {
+    challengeId: "ch_1",
+    lastCheckInDate: "",
+    checkInDays: 0,
+    joinedAt: now,
+  });
+  bobJoinBatch.update(bobDb.collection("challenges").doc("ch_1"), {
+    participantCount: 2,
+  });
+  await assertSucceeds(bobJoinBatch.commit());
+
+  // Bob cannot edit host title or end Alice's challenge
+  await assertFails(bobDb.collection("challenges").doc("ch_1").update({ title: "Hijacked", updatedAt: now }));
+  await assertFails(bobDb.collection("challenges").doc("ch_1").delete());
+});
+
+test("Sovereign badges are readable by signed-in users and awarded only by Sovereign Admin", async () => {
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const adminDb = testEnv.authenticatedContext(ADMIN_UID, {
+    email: ADMIN_EMAIL,
+    email_verified: true,
+  }).firestore();
+  const now = new Date(Date.now() - 500);
+
+  const badgePayload = {
+    recipientUid: ALICE_UID,
+    recipientName: "Alice",
+    recipientHandle: "alice",
+    badgeKey: "CHALLENGE_HOST",
+    title: "Challenge Host",
+    reason: "Hosted an inspiring 7-day focus challenge.",
+    awardedByUid: ADMIN_UID,
+    awardedByName: "TGFY Sovereign",
+    createdAt: now,
+  };
+
+  await assertFails(unauthDb.collection("userBadges").get());
+  await assertFails(aliceDb.collection("userBadges").doc("b_1").set({ ...badgePayload, awardedByUid: ALICE_UID }));
+  await assertSucceeds(adminDb.collection("userBadges").doc("b_1").set(badgePayload));
+  await assertSucceeds(aliceDb.collection("userBadges").get());
+  await assertFails(aliceDb.collection("userBadges").doc("b_1").delete());
+  await assertSucceeds(adminDb.collection("userBadges").doc("b_1").delete());
+});
+
+
 
 

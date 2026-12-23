@@ -108,6 +108,8 @@ import com.example.ui.theme.TgfyGold
 import com.example.ui.theme.TgfyGoldBright
 import com.example.ui.theme.TgfyRed
 import com.example.ui.theme.TgfyRedDeep
+import com.example.ui.components.DailyReminderCard
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -353,7 +355,8 @@ fun TgfyGuestShell(
                             isSigningIn = isSigningIn,
                             signInError = signInError,
                             onGoogleSignIn = startGoogleSignIn,
-                            onOpenUpdates = { showUpdatesDashboard = true }
+                            onOpenUpdates = { showUpdatesDashboard = true },
+                            onFeedback = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                         )
                     }
                 }
@@ -632,7 +635,8 @@ private fun GuestProfileContent(
     isSigningIn: Boolean,
     signInError: String?,
     onGoogleSignIn: () -> Unit,
-    onOpenUpdates: () -> Unit
+    onOpenUpdates: () -> Unit,
+    onFeedback: (String) -> Unit
 ) {
     val context = LocalContext.current
     var notificationsEnabled by remember {
@@ -850,6 +854,10 @@ private fun GuestProfileContent(
                         )
                     }
                 }
+            }
+
+            item(key = "guest_profile_reminder_card") {
+                DailyReminderCard(onFeedback = onFeedback)
             }
         }
     }

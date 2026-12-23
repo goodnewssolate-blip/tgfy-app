@@ -277,6 +277,66 @@ service cloud.firestore {
              data.publishedAt is timestamp && data.publishedAt <= request.time;
     }
 
+    function isValidGrowthHabit(data, userId) {
+      return data.ownerId is string && data.ownerId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.category in ['Grace', 'Strength', 'Peace', 'Hope', 'Wisdom', 'Faith', 'Community'] &&
+             data.targetDays is int && data.targetDays >= 1 && data.targetDays <= 365 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+             data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000 &&
+             data.totalCheckIns is int && data.totalCheckIns >= 0 && data.totalCheckIns <= 100000 &&
+             data.lastCheckInDate is string && data.lastCheckInDate.size() <= 10 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGrowthChallenge(data) {
+      return data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+             data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 80 &&
+             data.hostHandle is string && data.hostHandle.size() >= 2 && data.hostHandle.size() <= 32 &&
+             data.hostOfficial is bool &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.category in ['Grace', 'Strength', 'Peace', 'Hope', 'Wisdom', 'Faith', 'Community'] &&
+             data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 365 &&
+             data.participantCount is int && data.participantCount >= 0 &&
+             data.totalCheckIns is int && data.totalCheckIns >= 0 &&
+             data.status in ['active', 'ended'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChallengeParticipant(data, challengeId, participantUid) {
+      return data.challengeId is string && data.challengeId == challengeId &&
+             data.uid is string && data.uid == participantUid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 32 &&
+             data.checkInDays is int && data.checkInDays >= 0 && data.checkInDays <= 10000 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+             data.lastCheckInDate is string && data.lastCheckInDate.size() <= 10 &&
+             data.joinedAt is timestamp && data.joinedAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidJoinedChallengeMarker(data, challengeId) {
+      return data.challengeId is string && data.challengeId == challengeId &&
+             data.lastCheckInDate is string && data.lastCheckInDate.size() <= 10 &&
+             data.checkInDays is int && data.checkInDays >= 0 && data.checkInDays <= 10000 &&
+             data.joinedAt is timestamp && data.joinedAt <= request.time;
+    }
+
+    function isValidSovereignBadge(data) {
+      return data.recipientUid is string && data.recipientUid.size() >= 1 && data.recipientUid.size() <= 128 &&
+             data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 80 &&
+             data.recipientHandle is string && data.recipientHandle.size() >= 2 && data.recipientHandle.size() <= 32 &&
+             data.badgeKey is string && data.badgeKey.size() >= 1 && data.badgeKey.size() <= 40 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 40 &&
+             data.reason is string && data.reason.size() <= 240 &&
+             data.awardedByUid is string && data.awardedByUid == request.auth.uid &&
+             data.awardedByName is string && data.awardedByName.size() >= 1 && data.awardedByName.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
     // --- COLLECTIONS ---
 
     match /profiles/{userId} {
@@ -746,6 +806,55 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isOwner(userId) && isValidId(postId);
       }
+
+      match /habits/{habitId} {
+        allow get: if isOwner(userId) && isValidId(habitId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(habitId) &&
+                         incoming().keys().hasAll([
+                           'ownerId', 'title', 'category', 'targetDays',
+                           'currentStreak', 'bestStreak', 'totalCheckIns',
+                           'lastCheckInDate', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'ownerId', 'title', 'category', 'targetDays',
+                           'currentStreak', 'bestStreak', 'totalCheckIns',
+                           'lastCheckInDate', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidGrowthHabit(incoming(), userId) &&
+                         incoming().currentStreak == 0 &&
+                         incoming().bestStreak == 0 &&
+                         incoming().totalCheckIns == 0;
+        allow update: if isOwner(userId) &&
+                         isValidId(habitId) &&
+                         isValidGrowthHabit(incoming(), userId) &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'category', 'targetDays',
+                           'currentStreak', 'bestStreak', 'totalCheckIns',
+                           'lastCheckInDate', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      match /joinedChallenges/{challengeId} {
+        allow get: if isOwner(userId) && isValidId(challengeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(challengeId) &&
+                         incoming().keys().hasAll(['challengeId', 'lastCheckInDate', 'checkInDays', 'joinedAt']) &&
+                         incoming().keys().hasOnly(['challengeId', 'lastCheckInDate', 'checkInDays', 'joinedAt']) &&
+                         isValidJoinedChallengeMarker(incoming(), challengeId);
+        allow update: if isOwner(userId) &&
+                         isValidId(challengeId) &&
+                         isValidJoinedChallengeMarker(incoming(), challengeId) &&
+                         incoming().challengeId == existing().challengeId &&
+                         incoming().joinedAt == existing().joinedAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['lastCheckInDate', 'checkInDays']);
+        allow delete: if isOwner(userId) && isValidId(challengeId);
+      }
     }
 
     match /admins/{adminId} {
@@ -795,6 +904,127 @@ service cloud.firestore {
                        isValidAppUpdateEntry(incoming());
       allow update: if false;
       allow delete: if isAdmin() && isValidId(updateId);
+    }
+
+    match /challenges/{challengeId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isNotSuspended() &&
+                       isValidId(challengeId) &&
+                       isValidGrowthChallenge(incoming()) &&
+                       incoming().hostId == request.auth.uid &&
+                       incoming().participantCount == 1 &&
+                       incoming().totalCheckIns == 0 &&
+                       incoming().status == 'active' &&
+                       (isAdmin() || incoming().hostOfficial == false) &&
+                       incoming().keys().hasAll([
+                         'hostId', 'hostName', 'hostHandle', 'hostOfficial',
+                         'title', 'description', 'category', 'durationDays',
+                         'participantCount', 'totalCheckIns', 'status',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'hostId', 'hostName', 'hostHandle', 'hostOfficial',
+                         'title', 'description', 'category', 'durationDays',
+                         'participantCount', 'totalCheckIns', 'status',
+                         'createdAt', 'updatedAt'
+                       ]);
+
+      allow update: if isSignedIn() &&
+                       isValidId(challengeId) &&
+                       isValidGrowthChallenge(incoming()) &&
+                       incoming().hostId == existing().hostId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (
+                           existing().hostId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'description', 'category', 'durationDays', 'status', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().status == 'active' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['participantCount']) &&
+                           incoming().participantCount == existing().participantCount + 1 &&
+                           !exists(/databases/$(database)/documents/challenges/$(challengeId)/participants/$(request.auth.uid)) &&
+                           existsAfter(/databases/$(database)/documents/challenges/$(challengeId)/participants/$(request.auth.uid))
+                         ) ||
+                         (
+                           existing().status == 'active' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['totalCheckIns']) &&
+                           incoming().totalCheckIns == existing().totalCheckIns + 1 &&
+                           existsAfter(/databases/$(database)/documents/challenges/$(challengeId)/participants/$(request.auth.uid))
+                         ) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['participantCount']) &&
+                           incoming().participantCount == existing().participantCount - 1 &&
+                           incoming().participantCount >= 0 &&
+                           exists(/databases/$(database)/documents/challenges/$(challengeId)/participants/$(request.auth.uid)) &&
+                           !existsAfter(/databases/$(database)/documents/challenges/$(challengeId)/participants/$(request.auth.uid))
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(challengeId) && (existing().hostId == request.auth.uid || isAdmin());
+
+      match /participants/{participantUid} {
+        allow get, list: if isSignedIn();
+        allow create: if isOwner(participantUid) &&
+                         isNotSuspended() &&
+                         isValidId(challengeId) &&
+                         isValidId(participantUid) &&
+                         incoming().keys().hasAll([
+                           'challengeId', 'uid', 'displayName', 'handle',
+                           'checkInDays', 'currentStreak', 'lastCheckInDate',
+                           'joinedAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'challengeId', 'uid', 'displayName', 'handle',
+                           'checkInDays', 'currentStreak', 'lastCheckInDate',
+                           'joinedAt', 'updatedAt'
+                         ]) &&
+                         isValidChallengeParticipant(incoming(), challengeId, participantUid) &&
+                         incoming().checkInDays == 0 &&
+                         incoming().currentStreak == 0;
+        allow update: if isOwner(participantUid) &&
+                         isValidId(challengeId) &&
+                         isValidId(participantUid) &&
+                         isValidChallengeParticipant(incoming(), challengeId, participantUid) &&
+                         incoming().uid == existing().uid &&
+                         incoming().challengeId == existing().challengeId &&
+                         incoming().joinedAt == existing().joinedAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'handle', 'checkInDays', 'currentStreak', 'lastCheckInDate', 'updatedAt'
+                         ]);
+        allow delete: if isSignedIn() && isValidId(participantUid) && (
+          request.auth.uid == participantUid ||
+          isAdmin() ||
+          get(/databases/$(database)/documents/challenges/$(challengeId)).data.hostId == request.auth.uid
+        );
+      }
+    }
+
+    match /userBadges/{badgeId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(badgeId) &&
+                       incoming().keys().hasAll([
+                         'recipientUid', 'recipientName', 'recipientHandle',
+                         'badgeKey', 'title', 'reason',
+                         'awardedByUid', 'awardedByName', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'recipientUid', 'recipientName', 'recipientHandle',
+                         'badgeKey', 'title', 'reason',
+                         'awardedByUid', 'awardedByName', 'createdAt'
+                       ]) &&
+                       isValidSovereignBadge(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(badgeId);
     }
   }
 }

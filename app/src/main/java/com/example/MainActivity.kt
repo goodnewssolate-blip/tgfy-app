@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -90,7 +91,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.data.DailyReminderScheduler
 import com.example.data.FriendStatus
+import com.example.data.GrowthRepository
 import com.example.data.LocalUpdateState
 import com.example.data.PostType
 import com.example.data.SocialPost
@@ -109,6 +112,8 @@ import com.example.ui.screens.ChatScreen
 import com.example.ui.screens.FeedScreen
 import com.example.ui.screens.FriendsScreen
 import com.example.ui.screens.GoLiveScreen
+import com.example.ui.screens.GrowthHubScreen
+import com.example.ui.screens.GrowthHubTab
 import com.example.ui.screens.LiveRoomScreen
 import com.example.ui.screens.MessagesScreen
 import com.example.ui.screens.PostComposerScreen
@@ -123,6 +128,7 @@ import com.example.ui.screens.UpdatesDashboardScreen
 import com.example.ui.screens.UserProfileDialogScreen
 import com.example.ui.screens.WatchScreen
 import com.example.ui.theme.TgfyTheme
+import com.example.viewmodel.GrowthViewModel
 import com.example.viewmodel.TgfyViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -180,6 +186,7 @@ class MainActivity : ComponentActivity() {
         pendingDeepLink = parseDeepLink(intent)
         lifecycleScope.launch(Dispatchers.IO) {
             TgfyNotificationHelper.ensureChannel(applicationContext)
+            DailyReminderScheduler.rescheduleIfEnabled(applicationContext)
         }
         setContent {
             TgfyTheme {
@@ -336,6 +343,26 @@ fun TgfyMainShell(
         }
     )
 
+    val growthViewModel: GrowthViewModel = viewModel(
+        key = "growth_$uid",
+        factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY]) {
+                    "APPLICATION_KEY missing from CreationExtras"
+                }
+                val databaseId = app.getString(R.string.firestore_database_id)
+                val db = FirebaseFirestore.getInstance(databaseId)
+                GrowthViewModel(
+                    repository = GrowthRepository(
+                        db = db,
+                        auth = Firebase.auth
+                    ),
+                    currentUserId = uid
+                )
+            }
+        }
+    )
+
     val isAdmin by viewModel.isAdmin.collectAsStateWithLifecycle()
     val myProfile by viewModel.myProfile.collectAsStateWithLifecycle()
     val discoverableProfiles by viewModel.discoverableProfiles.collectAsStateWithLifecycle()
@@ -361,6 +388,18 @@ fun TgfyMainShell(
     val appUpdateConfig by viewModel.appUpdateConfig.collectAsStateWithLifecycle()
     val appUpdates by viewModel.appUpdates.collectAsStateWithLifecycle()
 
+    val habits by growthViewModel.habits.collectAsStateWithLifecycle()
+    val challenges by growthViewModel.challenges.collectAsStateWithLifecycle()
+    val joinedMarkers by growthViewModel.joinedMarkers.collectAsStateWithLifecycle()
+    val allBadges by growthViewModel.allBadges.collectAsStateWithLifecycle()
+    val badgesByUid by growthViewModel.badgesByUid.collectAsStateWithLifecycle()
+    val rankSummary by growthViewModel.myRankSummary.collectAsStateWithLifecycle()
+    val selectedChallengeParticipants by growthViewModel.selectedChallengeParticipants.collectAsStateWithLifecycle()
+    val isSavingGrowth by growthViewModel.isSaving.collectAsStateWithLifecycle()
+
+    val bestStreak = remember(habits) { habits.maxOfOrNull { it.bestStreak } ?: 0L }
+    val activeChallengeCount = remember(challenges) { challenges.count { it.isActive() } }
+
     var currentTab by rememberSaveable { mutableStateOf(AppTab.FEED) }
     var selectedPostId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedProfileUid by rememberSaveable { mutableStateOf<String?>(null) }
@@ -372,6 +411,8 @@ fun TgfyMainShell(
     var showSavedOverlay by rememberSaveable { mutableStateOf(false) }
     var showComposer by rememberSaveable { mutableStateOf(false) }
     var showUpdatesDashboard by rememberSaveable { mutableStateOf(false) }
+    var showGrowthHub by rememberSaveable { mutableStateOf(false) }
+    var growthHubInitialTab by rememberSaveable { mutableStateOf(GrowthHubTab.HABITS) }
     var composerDefaultType by rememberSaveable { mutableStateOf(PostType.SCRIPTURE_CARD) }
     var editingPost by remember { mutableStateOf<SocialPost?>(null) }
 
@@ -411,6 +452,12 @@ fun TgfyMainShell(
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    LaunchedEffect(growthViewModel) {
+        growthViewModel.events.collect { message ->
             snackbarHostState.showSnackbar(message)
         }
     }
@@ -522,6 +569,7 @@ fun TgfyMainShell(
             showSavedOverlay = false
             showSovereignControl = false
             showUpdatesDashboard = false
+            showGrowthHub = false
             currentTab = AppTab.PROFILE
         } else {
             selectedProfileUid = authorUid
@@ -699,6 +747,19 @@ fun TgfyMainShell(
             onDeleteAllPostsByAccount = viewModel::deleteAllPostsByAccount,
             onSetAccountSuspended = viewModel::setAccountSuspended,
             onSetAccountOfficial = viewModel::setAccountOfficialCreator,
+            userBadges = badgesByUid[selectedProfile.uid].orEmpty(),
+            isSavingGrowth = isSavingGrowth,
+            onAwardBadge = { recipient, badgeKey, title, reason, onDone ->
+                growthViewModel.awardBadge(
+                    recipient = recipient,
+                    badgeKey = badgeKey,
+                    title = title,
+                    reason = reason,
+                    awardedByName = myProfile.displayName.ifBlank { "TGFY Sovereign" },
+                    onDone = onDone
+                )
+            },
+            onRevokeBadge = growthViewModel::revokeBadge,
             snackbarHostState = snackbarHostState
         )
         return
@@ -743,7 +804,21 @@ fun TgfyMainShell(
                     alsoPostToFeed = alsoPostToFeed
                 )
             },
-            onDeleteAppUpdate = viewModel::deleteAppUpdate
+            onDeleteAppUpdate = viewModel::deleteAppUpdate,
+            allBadges = allBadges,
+            badgesByUid = badgesByUid,
+            isSavingGrowth = isSavingGrowth,
+            onAwardBadge = { recipient, badgeKey, title, reason, onDone ->
+                growthViewModel.awardBadge(
+                    recipient = recipient,
+                    badgeKey = badgeKey,
+                    title = title,
+                    reason = reason,
+                    awardedByName = myProfile.displayName.ifBlank { "TGFY Sovereign" },
+                    onDone = onDone
+                )
+            },
+            onRevokeBadge = growthViewModel::revokeBadge
         )
         return
     }
@@ -772,6 +847,57 @@ fun TgfyMainShell(
             },
             onDeleteUpdate = viewModel::deleteAppUpdate,
             snackbarHostState = snackbarHostState
+        )
+        return
+    }
+
+    if (showGrowthHub) {
+        GrowthHubScreen(
+            myProfile = myProfile,
+            isAdmin = isAdmin,
+            habits = habits,
+            challenges = challenges,
+            joinedMarkers = joinedMarkers,
+            badgesByUid = badgesByUid,
+            rankSummary = rankSummary,
+            selectedChallengeParticipants = selectedChallengeParticipants,
+            isSaving = isSavingGrowth,
+            initialTab = growthHubInitialTab,
+            snackbarHostState = snackbarHostState,
+            onBack = { showGrowthHub = false },
+            onSelectChallengeDetails = growthViewModel::selectChallengeForDetails,
+            onCreateHabit = growthViewModel::createHabit,
+            onCheckInHabit = growthViewModel::checkInHabit,
+            onDeleteHabit = growthViewModel::deleteHabit,
+            onHostChallenge = { title, description, category, durationDays, onDone ->
+                growthViewModel.createChallenge(
+                    hostProfile = myProfile,
+                    hostOfficial = myProfile.officialCreator || isAdmin,
+                    title = title,
+                    description = description,
+                    category = category,
+                    durationDays = durationDays,
+                    onDone = onDone
+                )
+            },
+            onJoinChallenge = { challengeId ->
+                growthViewModel.joinChallenge(challengeId, myProfile)
+            },
+            onCheckInChallenge = { challengeId ->
+                growthViewModel.checkInChallenge(challengeId, myProfile)
+            },
+            onEndChallenge = growthViewModel::endChallenge,
+            onDeleteChallenge = growthViewModel::deleteChallenge,
+            onAwardBadge = { recipient, badgeKey, title, reason, onDone ->
+                growthViewModel.awardBadge(
+                    recipient = recipient,
+                    badgeKey = badgeKey,
+                    title = title,
+                    reason = reason,
+                    awardedByName = myProfile.displayName.ifBlank { "TGFY Sovereign" },
+                    onDone = onDone
+                )
+            }
         )
         return
     }
@@ -899,6 +1025,21 @@ fun TgfyMainShell(
                                 }
                             },
                             actions = {
+                                IconButton(
+                                    onClick = {
+                                        growthHubInitialTab = GrowthHubTab.HABITS
+                                        showGrowthHub = true
+                                    },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("top_bar_growth_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.EmojiEvents,
+                                        contentDescription = "Growth Hub",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                                 if (isAdmin) {
                                     IconButton(
                                         onClick = {
@@ -1065,7 +1206,14 @@ fun TgfyMainShell(
                             onDeletePost = viewModel::deletePost,
                             appUpdateConfig = appUpdateConfig,
                             currentVersionCode = appliedVersionCode,
-                            onOpenAppUpdate = { showUpdatesDashboard = true }
+                            onOpenAppUpdate = { showUpdatesDashboard = true },
+                            rankSummary = rankSummary,
+                            bestStreak = bestStreak,
+                            activeChallengeCount = activeChallengeCount,
+                            onOpenGrowthHub = { tab ->
+                                growthHubInitialTab = tab
+                                showGrowthHub = true
+                            }
                         )
 
                         AppTab.WATCH -> WatchScreen(
@@ -1150,7 +1298,13 @@ fun TgfyMainShell(
                             onSignOut = onSignOut,
                             appUpdateConfig = appUpdateConfig,
                             currentVersionCode = appliedVersionCode,
-                            onOpenAppUpdate = { showUpdatesDashboard = true }
+                            onOpenAppUpdate = { showUpdatesDashboard = true },
+                            rankSummary = rankSummary,
+                            myBadges = badgesByUid[uid].orEmpty(),
+                            onOpenGrowthHub = { tab ->
+                                growthHubInitialTab = tab
+                                showGrowthHub = true
+                            }
                         )
                     }
                 }
