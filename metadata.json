@@ -1,6 +1,6 @@
 {
   "name": "TGFY",
-  "description": "Create, style, and publish Bible passage cards from the TGFY creator studio to your community feed.",
+  "description": "Create, style, and share daily growth cards, habits, reflections, and progress with the TGFY community.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -510,7 +510,7 @@ class TgfyRepository(
             }
 
             val cleanRef = input.reference.trim()
-            val cleanTrans = input.translation.trim().ifBlank { "NIV" }
+            val cleanTrans = input.translation.trim().ifBlank { "GROWTH" }
             val cleanVerse = input.verseText.trim()
             val cleanNote = input.devotionalNote.trim()
             val cleanSiteUrl = input.siteUrl.trim()
@@ -520,7 +520,7 @@ class TgfyRepository(
 
             require(cleanRef.length <= 80) { "Reference must be 80 characters or less." }
             require(cleanTrans.length <= 20) { "Translation must be 20 characters or less." }
-            require(cleanVerse.length <= 1200) { "Passage text must be 1200 characters or less." }
+            require(cleanVerse.length <= 1200) { "Growth card text must be 1200 characters or less." }
             require(cleanNote.length <= 1200) { "Caption/note must be 1200 characters or less." }
             if (resolvedMediaType == MediaKind.IMAGE.raw) {
                 require(resolvedMediaUrl.length <= 650_000) { "Compressed photo exceeds maximum size." }

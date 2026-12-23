@@ -59,6 +59,11 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.theme.PlayfairDisplayFontFamily
 import com.example.ui.theme.PlusJakartaSansFontFamily
+import com.example.ui.theme.TgfyAmberBlend
+import com.example.ui.theme.TgfyGold
+import com.example.ui.theme.TgfyGoldBright
+import com.example.ui.theme.TgfyRed
+import com.example.ui.theme.TgfyRedDeep
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -159,7 +164,7 @@ fun OfflineRollingTgfyOverlay(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xFF000000), Color(0xFF121212), Color(0xFF000000))
+                    colors = listOf(TgfyRedDeep, TgfyRed, TgfyAmberBlend, TgfyRedDeep)
                 )
             )
             .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -172,7 +177,7 @@ fun OfflineRollingTgfyOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Spinning monochrome emblem
+            // Spinning gold & white bordered emblem
             AsyncDrawableImage(
                 resId = R.drawable.tgfy_monogram_logo_bw,
                 contentDescription = "TGFY Offline Emblem",
@@ -181,7 +186,7 @@ fun OfflineRollingTgfyOverlay(
                     .size(86.dp)
                     .graphicsLayer { rotationZ = spinAngle.value }
                     .clip(CircleShape)
-                    .border(BorderStroke(2.dp, Color.White), CircleShape)
+                    .border(BorderStroke(2.5.dp, Brush.linearGradient(listOf(TgfyGoldBright, Color.White, TgfyGold))), CircleShape)
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -197,7 +202,7 @@ fun OfflineRollingTgfyOverlay(
                         fontFamily = PlayfairDisplayFontFamily,
                         fontWeight = FontWeight.Black,
                         fontSize = if (ch == ".") 36.sp else 52.sp,
-                        color = Color.White,
+                        color = if (ch == ".") TgfyGoldBright else Color.White,
                         modifier = Modifier
                             .padding(horizontal = if (ch == ".") 2.dp else 4.dp)
                             .graphicsLayer {
@@ -217,8 +222,8 @@ fun OfflineRollingTgfyOverlay(
                     .fillMaxWidth()
                     .height(42.dp)
                     .clip(RoundedCornerShape(50.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
-                    .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)), RoundedCornerShape(50.dp)),
+                    .background(TgfyGoldBright.copy(alpha = 0.16f))
+                    .border(BorderStroke(1.dp, TgfyGoldBright.copy(alpha = 0.55f)), RoundedCornerShape(50.dp)),
                 contentAlignment = Alignment.CenterStart
             ) {
                 val trackWidthPx = constraints.maxWidth.toFloat()
@@ -226,10 +231,10 @@ fun OfflineRollingTgfyOverlay(
                 Text(
                     text = "T.G.F.Y  •  T.G.F.Y  •  T.G.F.Y",
                     fontFamily = PlusJakartaSansFontFamily,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                     letterSpacing = 3.sp,
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = TgfyGoldBright,
                     maxLines = 1,
                     softWrap = false,
                     modifier = Modifier.graphicsLayer {
@@ -279,8 +284,8 @@ fun OfflineRollingTgfyOverlay(
             Button(
                 onClick = onRetry,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color.Black
+                    containerColor = TgfyGoldBright,
+                    contentColor = TgfyRedDeep
                 ),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier

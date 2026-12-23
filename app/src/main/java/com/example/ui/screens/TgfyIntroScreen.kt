@@ -68,6 +68,11 @@ import com.example.R
 import com.example.ui.components.AsyncDrawableImage
 import com.example.ui.theme.PlayfairDisplayFontFamily
 import com.example.ui.theme.PlusJakartaSansFontFamily
+import com.example.ui.theme.TgfyAmberBlend
+import com.example.ui.theme.TgfyGold
+import com.example.ui.theme.TgfyGoldBright
+import com.example.ui.theme.TgfyRed
+import com.example.ui.theme.TgfyRedDeep
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -134,7 +139,7 @@ fun TgfyIntroScreen(
 
     val backgroundBrush = remember {
         Brush.verticalGradient(
-            colors = listOf(Color(0xFF000000), Color(0xFF141414), Color(0xFF000000))
+            colors = listOf(TgfyRedDeep, TgfyRed, TgfyAmberBlend, TgfyRedDeep)
         )
     }
 
@@ -157,7 +162,7 @@ fun TgfyIntroScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Orbiting dual monochrome rings framing the TGFY monogram (composed after Frame 0 settles)
+            // Orbiting dual gold/white rings framing the TGFY monogram (composed after Frame 0 settles)
             Box(
                 modifier = Modifier.size(156.dp),
                 contentAlignment = Alignment.Center
@@ -183,7 +188,7 @@ fun TgfyIntroScreen(
                             }
                         }
                         .clip(CircleShape)
-                        .border(BorderStroke(2.dp, Color.White.copy(alpha = 0.9f)), CircleShape)
+                        .border(BorderStroke(2.5.dp, Brush.linearGradient(listOf(TgfyGoldBright, Color.White, TgfyGold))), CircleShape)
                 )
             }
 
@@ -216,7 +221,7 @@ fun TgfyIntroScreen(
                     }
                     .background(
                         Brush.horizontalGradient(
-                            colors = listOf(Color.Transparent, Color.White, Color.Transparent)
+                            colors = listOf(Color.Transparent, TgfyGoldBright, Color.White, TgfyGold, Color.Transparent)
                         )
                     )
             )
@@ -236,22 +241,22 @@ fun TgfyIntroScreen(
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
                         letterSpacing = 2.6.sp,
-                        color = Color.White.copy(alpha = 0.84f),
+                        color = Color.White,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Surface(
-                        color = Color.White.copy(alpha = 0.1f),
+                        color = TgfyGoldBright.copy(alpha = 0.22f),
                         shape = RoundedCornerShape(50.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
+                        border = BorderStroke(1.dp, TgfyGoldBright.copy(alpha = 0.65f))
                     ) {
                         Text(
-                            text = "MONOCHROME EDITION",
+                            text = "GROWTH EDITION",
                             fontFamily = PlusJakartaSansFontFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 9.sp,
                             letterSpacing = 2.sp,
-                            color = Color.White.copy(alpha = 0.72f),
+                            color = TgfyGoldBright,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
                         )
                     }
@@ -334,7 +339,7 @@ private fun IntroArchitecturalHairlines() {
                 val cx = size.width / 2f
                 val cy = size.height * 0.43f
                 val stroke = 1.dp.toPx()
-                val lineColor = Color.White.copy(alpha = 0.06f)
+                val lineColor = TgfyGoldBright.copy(alpha = 0.14f)
                 onDrawBehind {
                     drawLine(lineColor, Offset(0f, cy), Offset(size.width, cy), stroke)
                     drawLine(lineColor, Offset(cx, 0f), Offset(cx, size.height), stroke)
@@ -368,7 +373,11 @@ private fun IntroRadialSpotlight(modifier: Modifier = Modifier) {
                 val haloCenter = Offset(size.width / 2f, size.height / 2f)
                 val radius = size.minDimension / 2f
                 val brush = Brush.radialGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
+                    colors = listOf(
+                        TgfyGoldBright.copy(alpha = 0.42f),
+                        Color.White.copy(alpha = 0.14f),
+                        Color.Transparent
+                    ),
                     center = haloCenter,
                     radius = radius
                 )
@@ -408,9 +417,9 @@ private fun IntroOrbitRings(rippleProgress: Float) {
                 val s = 0.72f + rippleProgress * 0.85f
                 scaleX = s
                 scaleY = s
-                alpha = (1f - rippleProgress).coerceIn(0f, 1f) * 0.45f
+                alpha = (1f - rippleProgress).coerceIn(0f, 1f) * 0.65f
             }
-            .border(BorderStroke(2.dp, Color.White), CircleShape)
+            .border(BorderStroke(2.dp, TgfyGoldBright), CircleShape)
     )
 
     Box(
@@ -418,15 +427,15 @@ private fun IntroOrbitRings(rippleProgress: Float) {
             .fillMaxSize()
             .graphicsLayer { rotationZ = outerOrbit.value }
             .drawWithCache {
-                val stroke = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
+                val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                 val diameter = size.minDimension - 8.dp.toPx()
                 val topLeft = Offset(
                     (size.width - diameter) / 2f,
                     (size.height - diameter) / 2f
                 )
                 val arcSize = Size(diameter, diameter)
-                val c1 = Color.White.copy(alpha = 0.55f)
-                val c2 = Color.White.copy(alpha = 0.25f)
+                val c1 = TgfyGoldBright.copy(alpha = 0.9f)
+                val c2 = Color.White.copy(alpha = 0.7f)
                 onDrawBehind {
                     drawArc(c1, 0f, 110f, false, topLeft, arcSize, style = stroke)
                     drawArc(c2, 180f, 80f, false, topLeft, arcSize, style = stroke)
@@ -439,14 +448,14 @@ private fun IntroOrbitRings(rippleProgress: Float) {
             .fillMaxSize()
             .graphicsLayer { rotationZ = innerOrbit.value }
             .drawWithCache {
-                val stroke = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                val stroke = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round)
                 val diameter = size.minDimension - 28.dp.toPx()
                 val topLeft = Offset(
                     (size.width - diameter) / 2f,
                     (size.height - diameter) / 2f
                 )
                 val arcSize = Size(diameter, diameter)
-                val c = Color.White.copy(alpha = 0.4f)
+                val c = Color.White.copy(alpha = 0.82f)
                 onDrawBehind {
                     drawArc(c, 45f, 120f, false, topLeft, arcSize, style = stroke)
                 }
@@ -478,6 +487,6 @@ private fun IntroKineticDot(visible: Boolean) {
                 scaleY = s
             }
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = if (visible) 0.9f else 0.15f))
+            .background(TgfyGoldBright.copy(alpha = if (visible) 1f else 0.2f))
     )
 }

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">TGFY</string>
-    <string name="brand_tagline">Scripture, Community &amp; Living Word</string>
+    <string name="brand_tagline">Mindset, Discipline &amp; Daily Growth</string>
     <string name="sign_in_with_google">Sign in with Google</string>
     <string name="sign_out">Sign Out</string>
     <string name="tab_feed">Feed</string>
@@ -9,15 +9,15 @@
     <string name="tab_messages">Messages</string>
     <string name="tab_saved">Saved</string>
     <string name="tab_profile">Profile</string>
-    <string name="search_passages_hint">Search verses, people, or sites</string>
+    <string name="search_passages_hint">Search growth cards, people, or links</string>
     <string name="empty_feed_title">No Posts Yet</string>
-    <string name="empty_feed_subtitle">Be the first to share a designed Bible passage, a link from your site, or an encouraging thought.</string>
+    <string name="empty_feed_subtitle">Be the first to share a growth card, a useful resource link, or a daily reflection.</string>
     <string name="empty_friends_feed_title">Your Friends Feed Is Quiet</string>
-    <string name="empty_friends_feed_subtitle">Add friends in the Friends tab to see their public and private-account posts here.</string>
+    <string name="empty_friends_feed_subtitle">Add friends in the Friends tab to see their growth updates and posts here.</string>
     <string name="empty_saved_title">No Saved Posts</string>
-    <string name="empty_saved_subtitle">Tap the bookmark icon on any post or scripture card to keep it close for daily reflection.</string>
+    <string name="empty_saved_subtitle">Tap the bookmark icon on any post or growth card to keep it handy for daily focus.</string>
     <string name="empty_profile_posts_title">Share Your First Post</string>
-    <string name="empty_profile_posts_subtitle">Create a custom scripture card, import an article or graphic from your site, or post a reflection.</string>
+    <string name="empty_profile_posts_subtitle">Create a custom growth card, share an article or resource, or post a daily reflection.</string>
     <string name="share_card_chooser_title">Share from TGFY</string>
     <string name="tgfy_share_url" translatable="false">https://ais-pre-bpoqxop7txsxbch7vhtmip-1017340186365.europe-west2.run.app</string>
     <string name="tgfy_dev_url" translatable="false">https://ais-dev-bpoqxop7txsxbch7vhtmip-1017340186365.europe-west2.run.app</string>

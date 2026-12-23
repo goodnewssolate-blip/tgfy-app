@@ -185,7 +185,7 @@ fun MessagesScreen(
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = "Start a private conversation to pray together, share encouragement, or send photos directly.",
+                                text = "Start a private conversation to share goals, progress, or photos directly.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center

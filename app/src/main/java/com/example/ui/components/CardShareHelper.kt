@@ -49,7 +49,7 @@ object CardShareHelper {
                     type = "image/png"
                     putExtra(Intent.EXTRA_STREAM, uri)
                     putExtra(Intent.EXTRA_TEXT, shareText)
-                    clipData = android.content.ClipData.newRawUri("TGFY Passage Card", uri)
+                    clipData = android.content.ClipData.newRawUri("TGFY Growth Card", uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 context.startActivity(
@@ -181,26 +181,47 @@ object CardShareHelper {
                 canvas.drawBitmap(bg, srcRect, Rect(0, 0, width, height), Paint(Paint.FILTER_BITMAP_FLAG))
                 bg.recycle()
             }
-            val scrimColor = if (theme.isDarkBackdrop) Color.argb(175, 0, 0, 0) else Color.argb(175, 250, 250, 250)
+            val scrimColor = if (theme.isDarkBackdrop) Color.argb(172, 92, 13, 13) else Color.argb(190, 255, 251, 245)
             canvas.drawColor(scrimColor)
         } else {
-            val (topColor, bottomColor) = when (theme) {
-                PassageTheme.NAVY_GOLD -> Color.parseColor("#1A1A1A") to Color.parseColor("#050505")
-                PassageTheme.WARM_PARCHMENT -> Color.parseColor("#FFFFFF") to Color.parseColor("#EDEDED")
-                PassageTheme.SAGE_CREAM -> Color.parseColor("#191919") to Color.parseColor("#000000")
-                PassageTheme.TERRACOTTA_DUSK -> Color.parseColor("#2D2D2D") to Color.parseColor("#0B0B0B")
-                else -> Color.parseColor("#141414") to Color.parseColor("#000000")
+            val colors = when (theme) {
+                PassageTheme.NAVY_GOLD -> intArrayOf(
+                    Color.parseColor("#6B0F1A"),
+                    Color.parseColor("#C62828"),
+                    Color.parseColor("#B8860B")
+                )
+                PassageTheme.WARM_PARCHMENT -> intArrayOf(
+                    Color.parseColor("#FFFFFF"),
+                    Color.parseColor("#FFF3CC"),
+                    Color.parseColor("#FCE2E2")
+                )
+                PassageTheme.SAGE_CREAM -> intArrayOf(
+                    Color.parseColor("#7F1212"),
+                    Color.parseColor("#C62828"),
+                    Color.parseColor("#E07A1F"),
+                    Color.parseColor("#B8860B")
+                )
+                PassageTheme.TERRACOTTA_DUSK -> intArrayOf(
+                    Color.parseColor("#C62828"),
+                    Color.parseColor("#E07A1F"),
+                    Color.parseColor("#B8860B")
+                )
+                else -> intArrayOf(
+                    Color.parseColor("#7F1212"),
+                    Color.parseColor("#C62828"),
+                    Color.parseColor("#D4AF37")
+                )
             }
             val gradPaint = Paint().apply {
-                shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), topColor, bottomColor, Shader.TileMode.CLAMP)
+                shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), colors, null, Shader.TileMode.CLAMP)
             }
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), gradPaint)
         }
 
-        val textColor = if (theme.isDarkBackdrop) Color.parseColor("#FFFFFF") else Color.parseColor("#0E0E0E")
+        val textColor = if (theme.isDarkBackdrop) Color.parseColor("#FFFFFF") else Color.parseColor("#231616")
         val accentColor = when {
-            theme.isDarkBackdrop -> Color.parseColor("#D4D4D4")
-            else -> Color.parseColor("#111111")
+            theme.isDarkBackdrop -> Color.parseColor("#FFD54F")
+            else -> Color.parseColor("#C62828")
         }
 
         val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -226,7 +247,7 @@ object CardShareHelper {
             letterSpacing = 0.14f
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText(post.category.uppercase(), width / 2f, 160f, catPaint)
+        canvas.drawText(post.categoryEnum().displayLabel.uppercase(), width / 2f, 160f, catPaint)
 
         val horizontalMargin = 120
         val verseWidth = width - (horizontalMargin * 2)

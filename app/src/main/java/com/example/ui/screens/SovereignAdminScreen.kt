@@ -562,11 +562,14 @@ fun SovereignAdminScreen(
                             var notesInput by remember(appUpdateConfig?.releaseNotes) {
                                 mutableStateOf(
                                     appUpdateConfig?.releaseNotes
-                                        ?: "• Black & white monochrome theme\n• App notifications support\n• Advanced animated intro\n• Offline rolling T.G.F.Y animation"
+                                        ?: "• Gold, white & red blended growth theme\n• App notifications support\n• Advanced animated intro\n• Offline rolling T.G.F.Y animation"
                                 )
                             }
                             var downloadUrlInput by remember(appUpdateConfig?.downloadUrl) {
-                                mutableStateOf(appUpdateConfig?.downloadUrl ?: "")
+                                mutableStateOf(
+                                    appUpdateConfig?.downloadUrl?.takeIf { it.isNotBlank() }
+                                        ?: com.example.data.OFFICIAL_APK_DOWNLOAD_URL
+                                )
                             }
                             var alsoPostToFeed by remember { mutableStateOf(true) }
 
@@ -632,8 +635,8 @@ fun SovereignAdminScreen(
                                     OutlinedTextField(
                                         value = downloadUrlInput,
                                         onValueChange = { downloadUrlInput = it.take(500) },
-                                        label = { Text("Optional Download Link (leave blank for local update)") },
-                                        placeholder = { Text("Optional URL") },
+                                        label = { Text("APK Download Link (permanent link pre-filled)") },
+                                        placeholder = { Text(com.example.data.OFFICIAL_APK_DOWNLOAD_URL) },
                                         singleLine = true,
                                         modifier = Modifier
                                             .fillMaxWidth()

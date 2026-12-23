@@ -572,7 +572,7 @@ class TgfyViewModel(
         viewModelScope.launch {
             repository.toggleAmen(currentUserId, postId, currentlyAmened)
                 .onFailure { err ->
-                    _messages.tryEmit(err.localizedMessage ?: "Unable to record Amen")
+                    _messages.tryEmit(err.localizedMessage ?: "Unable to record reaction")
                 }
         }
     }

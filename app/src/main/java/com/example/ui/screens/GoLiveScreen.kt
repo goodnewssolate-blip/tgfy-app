@@ -259,7 +259,7 @@ fun GoLiveScreen(
                         value = title,
                         onValueChange = { title = it.take(120) },
                         label = { Text("Live Stream Title") },
-                        placeholder = { Text("Evening Prayer, Testimony, or Bible Study") },
+                        placeholder = { Text("Morning Focus, Habit Q&A, or Deep Work Session") },
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
@@ -270,8 +270,8 @@ fun GoLiveScreen(
                     OutlinedTextField(
                         value = pinnedVerse,
                         onValueChange = { pinnedVerse = it.take(500) },
-                        label = { Text("Pinned Bible Verse (Optional)") },
-                        placeholder = { Text("Psalm 23:1 — The Lord is my shepherd...") },
+                        label = { Text("Pinned Focus Note (Optional)") },
+                        placeholder = { Text("Small daily habits compound into big results...") },
                         minLines = 2,
                         maxLines = 4,
                         shape = RoundedCornerShape(14.dp),
@@ -305,7 +305,7 @@ fun GoLiveScreen(
                             FilterChip(
                                 selected = category == cat,
                                 onClick = { category = cat },
-                                label = { Text(cat.label) }
+                                label = { Text(cat.displayLabel) }
                             )
                         }
                     }
@@ -423,7 +423,7 @@ fun GoLiveScreen(
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = cameraError ?: "Camera permission disabled. Viewers can still join your live chat and pinned scripture.",
+                        text = cameraError ?: "Camera permission disabled. Viewers can still join your live chat and pinned note.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.8f),
                         textAlign = TextAlign.Center

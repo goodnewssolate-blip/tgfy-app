@@ -22,12 +22,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
@@ -52,10 +55,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -64,8 +71,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.AppUpdateConfig
 import com.example.data.AppUpdateEntry
+import com.example.data.OFFICIAL_APK_DOWNLOAD_URL
 import com.example.ui.components.normalizeSiteUrl
+import com.example.ui.theme.TgfyAmberBlend
+import com.example.ui.theme.TgfyGold
+import com.example.ui.theme.TgfyGoldBright
+import com.example.ui.theme.TgfyGoldRich
+import com.example.ui.theme.TgfyRed
+import com.example.ui.theme.TgfyRedDeep
 import com.google.firebase.Timestamp
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -85,16 +100,29 @@ fun UpdatesDashboardScreen(
 ) {
     BackHandler(onBack = onBack)
 
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     var pendingDelete by remember { mutableStateOf<AppUpdateEntry?>(null) }
 
     val hasNewer = latestConfig != null && latestConfig.versionCode > currentVersionCode
-    val latestDownloadUrl = latestConfig?.downloadUrl?.trim().orEmpty()
+    val latestDownloadUrl = latestConfig?.downloadUrl?.trim()?.takeIf { it.isNotBlank() }
+        ?: OFFICIAL_APK_DOWNLOAD_URL
 
     val openUrl: (String) -> Unit = { rawUrl ->
         val normalized = normalizeSiteUrl(rawUrl)
         if (normalized.isNotBlank()) {
             runCatching { uriHandler.openUri(normalized) }
+        }
+    }
+
+    val copyDownloadUrl: (String) -> Unit = { url ->
+        runCatching {
+            val cb = context.getSystemService(ClipboardManager::class.java)
+            cb?.setPrimaryClip(ClipData.newPlainText("TGFY Update Link", url))
+        }
+        scope.launch {
+            snackbarHostState?.showSnackbar("Download link copied")
         }
     }
 
@@ -176,14 +204,26 @@ fun UpdatesDashboardScreen(
                 item(key = "status_hero_card") {
                     Surface(
                         shape = RoundedCornerShape(22.dp),
-                        color = if (hasNewer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                        contentColor = if (hasNewer) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        color = if (hasNewer) Color.Transparent else MaterialTheme.colorScheme.surface,
+                        contentColor = if (hasNewer) Color.White else MaterialTheme.colorScheme.onSurface,
                         border = BorderStroke(
-                            width = if (hasNewer) 0.dp else 1.dp,
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+                            width = 1.2.dp,
+                            color = if (hasNewer) TgfyGoldBright.copy(alpha = 0.7f) else TgfyGold.copy(alpha = 0.65f)
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .then(
+                                if (hasNewer) {
+                                    Modifier.background(
+                                        Brush.linearGradient(
+                                            listOf(TgfyRedDeep, TgfyRed, TgfyAmberBlend, TgfyGoldRich)
+                                        )
+                                    )
+                                } else {
+                                    Modifier
+                                }
+                            )
                             .testTag("updates_dashboard_hero_card")
                     ) {
                         Column(
@@ -217,7 +257,7 @@ fun UpdatesDashboardScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         letterSpacing = 1.4.sp,
-                                        color = if (hasNewer) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+                                        color = if (hasNewer) TgfyGoldBright
                                         else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
@@ -245,9 +285,9 @@ fun UpdatesDashboardScreen(
                                         color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
                                     )
                                 }
-                                if (hasNewer && latestConfig != null) {
                                     Button(
                                         onClick = {
+                                            openUrl(latestDownloadUrl)
                                             onApplyLocalUpdate(latestConfig.versionCode, latestConfig.versionName)
                                         },
                                         colors = ButtonDefaults.buttonColors(
@@ -262,43 +302,74 @@ fun UpdatesDashboardScreen(
                                             .testTag("updates_dashboard_install_button")
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.SystemUpdate,
+                                            imageVector = Icons.Filled.Download,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Update Now (v${latestConfig.versionName})", fontWeight = FontWeight.Bold)
+                                        Text("Download & Update (v${latestConfig.versionName})", fontWeight = FontWeight.Bold)
                                     }
-                                    if (latestDownloadUrl.isNotBlank()) {
-                                        OutlinedButton(
-                                            onClick = { openUrl(latestDownloadUrl) },
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f)),
-                                            colors = ButtonDefaults.outlinedButtonColors(
-                                                contentColor = MaterialTheme.colorScheme.onPrimary
-                                            ),
-                                            shape = RoundedCornerShape(14.dp),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(48.dp)
-                                                .minimumInteractiveComponentSize()
-                                                .testTag("updates_dashboard_open_link_button")
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text("Open External Link", fontWeight = FontWeight.SemiBold)
-                                        }
+                                    OutlinedButton(
+                                        onClick = { copyDownloadUrl(latestDownloadUrl) },
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f)),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                        ),
+                                        shape = RoundedCornerShape(14.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(48.dp)
+                                            .minimumInteractiveComponentSize()
+                                            .testTag("updates_dashboard_copy_link_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.ContentCopy,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text("Copy Official Download Link", fontWeight = FontWeight.SemiBold)
                                     }
-                                }
                             } else {
                                 Text(
-                                    text = "This device is synced with the latest update notes. Whenever a new update is published in Sovereign Control, tap Update Now right here.",
+                                    text = "Tap below anytime to download the latest TGFY APK directly — Android updates right over your existing app without uninstalling or signing out.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                Button(
+                                    onClick = { openUrl(latestDownloadUrl) },
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("updates_dashboard_open_link_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Download,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Download Latest TGFY APK", fontWeight = FontWeight.Bold)
+                                }
+                                OutlinedButton(
+                                    onClick = { copyDownloadUrl(latestDownloadUrl) },
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("updates_dashboard_copy_link_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.ContentCopy,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Copy Official Download Link", fontWeight = FontWeight.SemiBold)
+                                }
                             }
 
                             if (isAdmin) {
@@ -573,12 +644,12 @@ private fun UpdateTimelineCard(
                         .minimumInteractiveComponentSize()
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        imageVector = Icons.Filled.Download,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Open External Link", fontWeight = FontWeight.SemiBold)
+                    Text("Download APK", fontWeight = FontWeight.SemiBold)
                 }
             }
         }

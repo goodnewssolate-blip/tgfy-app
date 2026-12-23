@@ -408,8 +408,9 @@ internal fun AppUpdateDialog(
     val hasNewer = updateConfig != null && updateConfig.versionCode > currentVersionCode
     val titleText = updateConfig?.title?.takeIf { it.isNotBlank() } ?: "TGFY App Update"
     val notesText = updateConfig?.releaseNotes?.takeIf { it.isNotBlank() }
-        ?: "Includes:\n• Black & white monochrome theme\n• Advanced animated intro screen\n• Offline rolling T.G.F.Y animation\n• App notifications support\n• Live update alerts across devices"
-    val targetUrl = updateConfig?.downloadUrl?.trim().orEmpty()
+        ?: "Includes:\n• Gold, white & red blended growth theme\n• Advanced animated intro screen\n• Offline rolling T.G.F.Y animation\n• App notifications support\n• Live update alerts across devices"
+    val targetUrl = updateConfig?.downloadUrl?.trim()?.takeIf { it.isNotBlank() }
+        ?: com.example.data.OFFICIAL_APK_DOWNLOAD_URL
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -433,36 +434,25 @@ internal fun AppUpdateDialog(
                     text = notesText,
                     style = MaterialTheme.typography.bodyMedium
                 )
-                if (targetUrl.isNotBlank()) {
-                    Text(
-                        text = "An external link is attached if you want to open it as well.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = "Tap Download Latest APK to update right over your installed app without uninstalling.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         },
         confirmButton = {
-            if (targetUrl.isNotBlank()) {
-                Button(
-                    onClick = {
-                        val normalized = normalizeSiteUrl(targetUrl)
-                        if (normalized.isNotBlank()) {
-                            runCatching { uriHandler.openUri(normalized) }
-                        }
-                        onDismiss()
-                    },
-                    modifier = Modifier.testTag("confirm_app_update_button")
-                ) {
-                    Text("Open Link")
-                }
-            } else {
-                Button(
-                    onClick = onDismiss,
-                    modifier = Modifier.testTag("confirm_app_update_button")
-                ) {
-                    Text("Update Now")
-                }
+            Button(
+                onClick = {
+                    val normalized = normalizeSiteUrl(targetUrl)
+                    if (normalized.isNotBlank()) {
+                        runCatching { uriHandler.openUri(normalized) }
+                    }
+                    onDismiss()
+                },
+                modifier = Modifier.testTag("confirm_app_update_button")
+            ) {
+                Text("Download Latest APK")
             }
         },
         dismissButton = {

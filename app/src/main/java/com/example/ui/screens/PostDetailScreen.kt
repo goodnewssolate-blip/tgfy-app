@@ -223,7 +223,7 @@ fun PostDetailScreen(
                             }
                         }
                         Text(
-                            text = "@${post.authorHandle} • $dateLabel • ${post.category}",
+                            text = "@${post.authorHandle} • $dateLabel • ${post.categoryEnum().displayLabel}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -371,7 +371,7 @@ fun PostDetailScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (post.amenCount > 0) "Amen (${post.amenCount})" else "Amen")
+                        Text(if (post.amenCount > 0) "Inspire (${post.amenCount})" else "Inspire")
                     }
 
                     Button(
@@ -398,7 +398,7 @@ fun PostDetailScreen(
                             .height(48.dp)
                             .minimumInteractiveComponentSize()
                     ) {
-                        Text("Share Passage as Text")
+                        Text("Share Card as Text")
                     }
                 }
 
@@ -448,7 +448,7 @@ fun PostDetailScreen(
 
                 if (comments.isEmpty()) {
                     Text(
-                        text = "No comments yet. Share a word of encouragement.",
+                        text = "No comments yet. Share a takeaway or perspective.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

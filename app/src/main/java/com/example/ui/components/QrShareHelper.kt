@@ -54,10 +54,13 @@ import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import com.example.R
 import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.ForestGreenDark
-import com.example.ui.theme.JadeLight
 import com.example.ui.theme.PlayfairDisplayFontFamily
 import com.example.ui.theme.PlusJakartaSansFontFamily
+import com.example.ui.theme.TgfyAmberBlend
+import com.example.ui.theme.TgfyGoldBright
+import com.example.ui.theme.TgfyGoldRich
+import com.example.ui.theme.TgfyRed
+import com.example.ui.theme.TgfyRedDeep
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -151,7 +154,7 @@ object QrShareHelper {
                 file
             )
             val shareText = buildString {
-                append("Join me on TGFY — Scripture, Community & Living Word!")
+                append("Join me on TGFY — Mindset, Discipline & Daily Growth!")
                 append("\n$normalized")
             }
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -183,14 +186,19 @@ object QrShareHelper {
         val gradPaint = Paint().apply {
             shader = LinearGradient(
                 0f, 0f, width.toFloat(), height.toFloat(),
-                Color.parseColor("#161616"),
-                Color.parseColor("#000000"),
+                intArrayOf(
+                    Color.parseColor("#7F1212"),
+                    Color.parseColor("#C62828"),
+                    Color.parseColor("#E07A1F"),
+                    Color.parseColor("#B8860B")
+                ),
+                null,
                 Shader.TileMode.CLAMP
             )
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), gradPaint)
 
-        val accentColor = Color.parseColor("#D4D4D4")
+        val accentColor = Color.parseColor("#FFD54F")
         val whiteColor = Color.WHITE
 
         val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -250,7 +258,7 @@ object QrShareHelper {
             typeface = Typeface.create(sansTypeface, Typeface.NORMAL)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Scripture, Community & Living Word", width / 2f, 354f, subtitlePaint)
+        canvas.drawText("Mindset, Discipline & Daily Growth", width / 2f, 354f, subtitlePaint)
 
         val qrCardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
@@ -329,7 +337,11 @@ fun BrandedQrCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(Brush.verticalGradient(listOf(EmeraldGreen, ForestGreenDark)))
+            .background(
+                Brush.linearGradient(
+                    listOf(TgfyRedDeep, TgfyRed, TgfyAmberBlend, TgfyGoldRich)
+                )
+            )
             .padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -407,7 +419,7 @@ fun BrandedQrCard(
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
                 letterSpacing = 2.sp,
-                color = JadeLight
+                color = TgfyGoldBright
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(

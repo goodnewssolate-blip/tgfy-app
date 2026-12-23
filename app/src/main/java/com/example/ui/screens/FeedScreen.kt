@@ -62,9 +62,11 @@ import com.example.data.SocialPost
 import com.example.data.UiState
 import com.example.ui.components.AsyncDrawableImage
 import com.example.ui.components.SocialPostCard
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.ForestGreenDark
-import com.example.ui.theme.JadeLight
+import com.example.ui.theme.TgfyAmberBlend
+import com.example.ui.theme.TgfyGold
+import com.example.ui.theme.TgfyGoldBright
+import com.example.ui.theme.TgfyRed
+import com.example.ui.theme.TgfyRedDeep
 import com.example.viewmodel.FeedScope
 
 @Composable
@@ -107,11 +109,11 @@ fun FeedScreen(
                         .fillMaxWidth()
                         .height(132.dp)
                         .clip(RoundedCornerShape(22.dp))
-                        .border(BorderStroke(1.dp, EmeraldGreen.copy(alpha = 0.25f)), RoundedCornerShape(22.dp))
+                        .border(BorderStroke(1.2.dp, TgfyGoldBright.copy(alpha = 0.65f)), RoundedCornerShape(22.dp))
                 ) {
                     AsyncDrawableImage(
                         resId = R.drawable.img_hero_sanctuary_1795538058011,
-                        contentDescription = "TGFY Sanctuary Banner",
+                        contentDescription = "TGFY Growth Banner",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.matchParentSize()
                     )
@@ -119,10 +121,12 @@ fun FeedScreen(
                         modifier = Modifier
                             .matchParentSize()
                             .background(
-                                Brush.horizontalGradient(
+                                Brush.linearGradient(
                                     colors = listOf(
-                                        ForestGreenDark.copy(alpha = 0.92f),
-                                        EmeraldGreen.copy(alpha = 0.72f)
+                                        TgfyRedDeep.copy(alpha = 0.94f),
+                                        TgfyRed.copy(alpha = 0.86f),
+                                        TgfyAmberBlend.copy(alpha = 0.78f),
+                                        TgfyGold.copy(alpha = 0.72f)
                                     )
                                 )
                             )
@@ -134,20 +138,20 @@ fun FeedScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "TGFY COMMUNITY",
+                            text = "TGFY GROWTH",
                             style = MaterialTheme.typography.labelMedium,
-                            color = JadeLight,
+                            color = TgfyGoldBright,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Scripture, Sites & Friends",
+                            text = "Mindset, Habits & Friends",
                             style = MaterialTheme.typography.headlineMedium,
                             color = Color.White
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Share Bible cards, content from your site, and encouragement",
+                            text = "Share daily growth cards, useful resources, and real progress",
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.White.copy(alpha = 0.88f)
                         )
@@ -341,7 +345,7 @@ fun FeedScreen(
                                 onClick = {
                                     onCategorySelected(if (selectedCategory == category) null else category)
                                 },
-                                label = { Text(category.label) },
+                                label = { Text(category.displayLabel) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     containerColor = MaterialTheme.colorScheme.surface,
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,

@@ -17,10 +17,10 @@ enum class AccountPrivacy(val raw: String, val label: String) {
 }
 
 enum class PostType(val raw: String, val label: String) {
-    SCRIPTURE_CARD("SCRIPTURE_CARD", "Card"),
+    SCRIPTURE_CARD("SCRIPTURE_CARD", "Growth Card"),
     MEDIA("MEDIA", "Photo/Video"),
-    SITE_SHARE("SITE_SHARE", "Site"),
-    THOUGHT("THOUGHT", "Thought");
+    SITE_SHARE("SITE_SHARE", "Resource"),
+    THOUGHT("THOUGHT", "Reflection");
 
     companion object {
         fun fromRaw(raw: String?): PostType =
@@ -50,18 +50,21 @@ enum class PostVisibility(val raw: String, val label: String) {
     }
 }
 
-enum class PassageCategory(val label: String) {
-    GRACE("Grace"),
-    STRENGTH("Strength"),
-    PEACE("Peace"),
-    HOPE("Hope"),
-    WISDOM("Wisdom"),
-    FAITH("Faith"),
-    COMMUNITY("Community");
+enum class PassageCategory(val label: String, val displayLabel: String) {
+    GRACE("Grace", "Mindset"),
+    STRENGTH("Strength", "Discipline"),
+    PEACE("Peace", "Clarity"),
+    HOPE("Hope", "Purpose"),
+    WISDOM("Wisdom", "Wisdom"),
+    FAITH("Faith", "Resilience"),
+    COMMUNITY("Community", "Community");
 
     companion object {
         fun fromRaw(raw: String?): PassageCategory =
-            entries.firstOrNull { it.label.equals(raw, ignoreCase = true) } ?: GRACE
+            entries.firstOrNull {
+                it.label.equals(raw, ignoreCase = true) ||
+                    it.displayLabel.equals(raw, ignoreCase = true)
+            } ?: GRACE
     }
 }
 
@@ -70,14 +73,14 @@ enum class PassageTheme(
     val displayName: String,
     val isDarkBackdrop: Boolean
 ) {
-    DAWN_HILLS("dawn_hills", "Dawn Hills", false),
-    OLIVE_LINEN("olive_linen", "Olive Linen", false),
-    STARLIT_MIDNIGHT("starlit_midnight", "Starlit Sky", true),
-    SANCTUARY_ARCH("sanctuary_arch", "Sanctuary", true),
-    NAVY_GOLD("navy_gold", "Navy & Gold", true),
-    WARM_PARCHMENT("warm_parchment", "Parchment", false),
-    SAGE_CREAM("sage_cream", "Olive Sage", true),
-    TERRACOTTA_DUSK("terracotta_dusk", "Dusk Clay", true);
+    DAWN_HILLS("dawn_hills", "Morning Horizon", false),
+    OLIVE_LINEN("olive_linen", "Stone Linen", false),
+    STARLIT_MIDNIGHT("starlit_midnight", "Midnight Focus", true),
+    SANCTUARY_ARCH("sanctuary_arch", "Quiet Studio", true),
+    NAVY_GOLD("navy_gold", "Deep Slate", true),
+    WARM_PARCHMENT("warm_parchment", "Warm Paper", false),
+    SAGE_CREAM("sage_cream", "Soft Charcoal", true),
+    TERRACOTTA_DUSK("terracotta_dusk", "Dusk Tone", true);
 
     companion object {
         fun fromRaw(raw: String?): PassageTheme =
@@ -107,8 +110,8 @@ enum class PassageTextAlign(val raw: String, val label: String) {
 }
 
 enum class PassageOrnament(val raw: String, val label: String) {
-    CROSS_RAYS("CROSS_RAYS", "Sunburst Cross"),
-    DIVIDER("DIVIDER", "Gold Line"),
+    CROSS_RAYS("CROSS_RAYS", "Sunburst"),
+    DIVIDER("DIVIDER", "Clean Rule"),
     QUOTES("QUOTES", "Quote Mark"),
     NONE("NONE", "Minimal");
 
@@ -161,7 +164,7 @@ data class SocialPost(
     val visibility: String = PostVisibility.PUBLIC.raw,
     val allowedViewerIds: List<String> = emptyList(),
     val reference: String = "",
-    val translation: String = "NIV",
+    val translation: String = "GROWTH",
     val verseText: String = "",
     val devotionalNote: String = "",
     val category: String = PassageCategory.GRACE.label,
@@ -347,6 +350,9 @@ data class StartLiveInput(
     val externalStreamUrl: String = ""
 )
 
+const val OFFICIAL_APK_DOWNLOAD_URL =
+    "https://github.com/goodnewssolate-blip/tgfy-app/releases/download/latest/tgfy-app.apk"
+
 @Keep
 @IgnoreExtraProperties
 data class AppUpdateConfig(
@@ -355,7 +361,7 @@ data class AppUpdateConfig(
     val versionName: String = "1.0",
     val title: String = "TGFY Update Available",
     val releaseNotes: String = "",
-    val downloadUrl: String = "",
+    val downloadUrl: String = OFFICIAL_APK_DOWNLOAD_URL,
     val updatedBy: String = "",
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
@@ -415,34 +421,34 @@ data class PassageTemplate(
 
 val StudioQuickTemplates = listOf(
     PassageTemplate(
-        reference = "Psalm 23:1–3",
-        translation = "NIV",
-        verseText = "The Lord is my shepherd, I lack nothing. He makes me lie down in green pastures, he leads me beside quiet waters, he refreshes my soul.",
-        devotionalNote = "Even in busy seasons, our peace is anchored in who leads us, not in how fast we run.",
+        reference = "Consistency Over Intensity",
+        translation = "HABIT",
+        verseText = "Small daily actions compound faster than rare bursts of motivation. Show up even when it feels ordinary.",
+        devotionalNote = "Focus on the process today—momentum builds quietly behind the scenes.",
         category = PassageCategory.PEACE,
         theme = PassageTheme.OLIVE_LINEN
     ),
     PassageTemplate(
-        reference = "Isaiah 40:31",
-        translation = "ESV",
-        verseText = "But they who wait for the Lord shall renew their strength; they shall mount up with wings like eagles; they shall run and not be weary.",
-        devotionalNote = "Waiting on God is never wasted time—it is where quiet endurance is forged.",
+        reference = "Discipline Builds Freedom",
+        translation = "FOCUS",
+        verseText = "Motivation gets you started, but discipline keeps you moving long after the excitement fades.",
+        devotionalNote = "Design your environment so the right habit is the easiest choice.",
         category = PassageCategory.STRENGTH,
         theme = PassageTheme.DAWN_HILLS
     ),
     PassageTemplate(
-        reference = "2 Corinthians 12:9",
-        translation = "NIV",
-        verseText = "My grace is sufficient for you, for my power is made perfect in weakness.",
-        devotionalNote = "Where our strength ends, His sustaining grace steps into full view.",
+        reference = "Protect Your Attention",
+        translation = "MINDSET",
+        verseText = "What you give your attention to becomes the direction of your life. Clear out noise to make room for growth.",
+        devotionalNote = "Finish one meaningful priority before checking distractions.",
         category = PassageCategory.GRACE,
         theme = PassageTheme.NAVY_GOLD
     ),
     PassageTemplate(
-        reference = "Psalm 119:105",
-        translation = "NKJV",
-        verseText = "Your word is a lamp to my feet and a light to my path.",
-        devotionalNote = "You do not have to see the whole horizon—only the next faithful step.",
+        reference = "Progress, Not Perfection",
+        translation = "DAILY",
+        verseText = "You do not need to see the entire staircase—only the next intentional step right in front of you.",
+        devotionalNote = "Reflect on one win from this week and one habit to sharpen next.",
         category = PassageCategory.WISDOM,
         theme = PassageTheme.STARLIT_MIDNIGHT
     )

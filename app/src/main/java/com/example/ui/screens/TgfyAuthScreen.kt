@@ -62,9 +62,12 @@ import com.example.data.SocialPost
 import com.example.data.onGoogleSignInClicked
 import com.example.ui.components.AsyncDrawableImage
 import com.example.ui.components.DesignedPassageCard
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.ForestGreenDark
-import com.example.ui.theme.JadeLight
+import com.example.ui.theme.TgfyAmberBlend
+import com.example.ui.theme.TgfyGold
+import com.example.ui.theme.TgfyGoldBright
+import com.example.ui.theme.TgfyGoldRich
+import com.example.ui.theme.TgfyRed
+import com.example.ui.theme.TgfyRedDeep
 
 @Composable
 fun TgfyAuthScreen(
@@ -80,9 +83,9 @@ fun TgfyAuthScreen(
     val sampleCard = remember {
         SocialPost(
             id = "welcome_preview",
-            reference = "Numbers 6:24–26",
-            translation = "NIV",
-            verseText = "The Lord bless you and keep you; the Lord make his face shine on you and be gracious to you.",
+            reference = "Daily Growth",
+            translation = "MINDSET",
+            verseText = "Small daily actions compound into remarkable results. Stay consistent, stay curious, and keep building forward.",
             category = PassageCategory.GRACE.label,
             themeId = PassageTheme.SAGE_CREAM.id,
             fontStyle = PassageFontStyle.SERIF.raw,
@@ -97,8 +100,8 @@ fun TgfyAuthScreen(
         modifier = modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    colors = listOf(EmeraldGreen, ForestGreenDark)
+                Brush.linearGradient(
+                    colors = listOf(TgfyRedDeep, TgfyRed, TgfyAmberBlend, TgfyGoldRich)
                 )
             )
     ) {
@@ -117,8 +120,8 @@ fun TgfyAuthScreen(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            ForestGreenDark.copy(alpha = 0.55f),
-                            EmeraldGreen.copy(alpha = 0.96f)
+                            TgfyRedDeep.copy(alpha = 0.55f),
+                            TgfyRed.copy(alpha = 0.90f)
                         )
                     )
                 )
@@ -144,7 +147,7 @@ fun TgfyAuthScreen(
                 modifier = Modifier
                     .size(88.dp)
                     .clip(CircleShape)
-                    .border(BorderStroke(2.dp, Color.White.copy(alpha = 0.75f)), CircleShape)
+                    .border(BorderStroke(2.5.dp, Brush.sweepGradient(listOf(TgfyGoldBright, Color.White, TgfyGold, TgfyGoldBright))), CircleShape)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -161,7 +164,7 @@ fun TgfyAuthScreen(
             Text(
                 text = stringResource(R.string.brand_tagline),
                 style = MaterialTheme.typography.titleMedium,
-                color = JadeLight,
+                color = TgfyGoldBright,
                 textAlign = TextAlign.Center
             )
 
@@ -181,12 +184,12 @@ fun TgfyAuthScreen(
                 Icon(
                     imageVector = Icons.Filled.AutoAwesome,
                     contentDescription = null,
-                    tint = JadeLight,
+                    tint = TgfyGoldBright,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Share scripture, message friends, and post from your site",
+                    text = "Share growth cards, message friends, and track real progress",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.9f),
                     textAlign = TextAlign.Center
@@ -237,7 +240,7 @@ fun TgfyAuthScreen(
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,
-                    contentColor = ForestGreenDark
+                    contentColor = TgfyRedDeep
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
                 modifier = Modifier
@@ -249,7 +252,7 @@ fun TgfyAuthScreen(
                 if (isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(22.dp),
-                        color = ForestGreenDark,
+                        color = TgfyRedDeep,
                         strokeWidth = 2.5.dp
                     )
                 } else {

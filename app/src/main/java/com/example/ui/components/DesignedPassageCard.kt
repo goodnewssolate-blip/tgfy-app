@@ -39,13 +39,18 @@ import com.example.data.PassageOrnament
 import com.example.data.PassageTextAlign
 import com.example.data.PassageTheme
 import com.example.data.SocialPost
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.ForestGreenDark
 import com.example.ui.theme.InkCharcoal
-import com.example.ui.theme.JadeAccent
-import com.example.ui.theme.JadeLight
 import com.example.ui.theme.PlayfairDisplayFontFamily
 import com.example.ui.theme.PlusJakartaSansFontFamily
+import com.example.ui.theme.TgfyAmberBlend
+import com.example.ui.theme.TgfyGold
+import com.example.ui.theme.TgfyGoldBright
+import com.example.ui.theme.TgfyGoldRich
+import com.example.ui.theme.TgfyGoldSoft
+import com.example.ui.theme.TgfyRed
+import com.example.ui.theme.TgfyRedDeep
+import com.example.ui.theme.TgfyRoseSoft
+import com.example.ui.theme.TgfyWhiteWarm
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -62,67 +67,67 @@ data class ThemeVisualSpec(
 fun PassageTheme.visualSpec(): ThemeVisualSpec = when (this) {
     PassageTheme.DAWN_HILLS -> ThemeVisualSpec(
         drawableRes = R.drawable.img_bg_dawn_hills_1795538057100,
-        gradientColors = listOf(Color(0xFFF4F4F4), Color(0xFFE0E0E0)),
-        scrimColor = Color(0xB8FFFFFF),
+        gradientColors = listOf(TgfyWhiteWarm, Color(0xFFFFE6A3), Color(0xFFFAD1D1)),
+        scrimColor = Color(0xC8FFFBF5),
         primaryText = InkCharcoal,
-        accentColor = Color(0xFF111111),
-        borderColor = Color(0x40111111)
+        accentColor = TgfyRed,
+        borderColor = TgfyGold.copy(alpha = 0.6f)
     )
     PassageTheme.OLIVE_LINEN -> ThemeVisualSpec(
         drawableRes = R.drawable.img_bg_olive_linen_1795538058001,
-        gradientColors = listOf(Color(0xFFFAFAFA), Color(0xFFEAEAEA)),
-        scrimColor = Color(0xA6FFFFFF),
+        gradientColors = listOf(Color.White, TgfyRoseSoft, TgfyGoldSoft),
+        scrimColor = Color(0xB8FFFFFF),
         primaryText = InkCharcoal,
-        accentColor = EmeraldGreen,
-        borderColor = Color(0x40111111)
+        accentColor = TgfyGoldRich,
+        borderColor = TgfyRed.copy(alpha = 0.4f)
     )
     PassageTheme.STARLIT_MIDNIGHT -> ThemeVisualSpec(
         drawableRes = R.drawable.img_bg_starlit_midnight_1795538057229,
-        gradientColors = listOf(Color(0xFF0A0A0A), Color(0xFF1E1E1E)),
-        scrimColor = Color(0x99000000),
+        gradientColors = listOf(Color(0xFF4A0A0A), TgfyRedDeep, TgfyRed),
+        scrimColor = Color(0xB0520B0B),
         primaryText = Color.White,
-        accentColor = JadeLight,
-        borderColor = Color(0x55FFFFFF)
+        accentColor = TgfyGoldBright,
+        borderColor = TgfyGold.copy(alpha = 0.7f)
     )
     PassageTheme.SANCTUARY_ARCH -> ThemeVisualSpec(
         drawableRes = R.drawable.img_hero_sanctuary_1795538058011,
-        gradientColors = listOf(EmeraldGreen, ForestGreenDark),
-        scrimColor = Color(0xB3000000),
+        gradientColors = listOf(TgfyRedDeep, TgfyRed, TgfyAmberBlend),
+        scrimColor = Color(0xA65C0D0D),
         primaryText = Color.White,
-        accentColor = JadeLight,
-        borderColor = Color(0x55FFFFFF)
+        accentColor = TgfyGoldBright,
+        borderColor = TgfyGoldBright.copy(alpha = 0.65f)
     )
     PassageTheme.NAVY_GOLD -> ThemeVisualSpec(
         drawableRes = null,
-        gradientColors = listOf(Color(0xFF1A1A1A), Color(0xFF050505)),
+        gradientColors = listOf(Color(0xFF6B0F1A), TgfyRed, TgfyGoldRich),
         scrimColor = Color.Transparent,
         primaryText = Color.White,
-        accentColor = Color(0xFFD9D9D9),
-        borderColor = Color(0x55FFFFFF)
+        accentColor = TgfyGoldBright,
+        borderColor = TgfyGoldBright.copy(alpha = 0.7f)
     )
     PassageTheme.WARM_PARCHMENT -> ThemeVisualSpec(
         drawableRes = null,
-        gradientColors = listOf(Color.White, Color(0xFFEDEDED)),
+        gradientColors = listOf(Color.White, TgfyGoldSoft, Color(0xFFFCE2E2)),
         scrimColor = Color.Transparent,
         primaryText = InkCharcoal,
-        accentColor = EmeraldGreen,
-        borderColor = Color(0x40111111)
+        accentColor = TgfyRed,
+        borderColor = TgfyGold.copy(alpha = 0.75f)
     )
     PassageTheme.SAGE_CREAM -> ThemeVisualSpec(
         drawableRes = null,
-        gradientColors = listOf(Color(0xFF191919), Color(0xFF000000)),
+        gradientColors = listOf(TgfyRedDeep, TgfyRed, TgfyAmberBlend, TgfyGoldRich),
         scrimColor = Color.Transparent,
         primaryText = Color.White,
-        accentColor = JadeLight,
-        borderColor = Color(0x55FFFFFF)
+        accentColor = TgfyGoldBright,
+        borderColor = TgfyGoldBright.copy(alpha = 0.7f)
     )
     PassageTheme.TERRACOTTA_DUSK -> ThemeVisualSpec(
         drawableRes = null,
-        gradientColors = listOf(Color(0xFF2D2D2D), Color(0xFF0B0B0B)),
+        gradientColors = listOf(TgfyRed, TgfyAmberBlend, TgfyGoldRich),
         scrimColor = Color.Transparent,
         primaryText = Color.White,
-        accentColor = JadeLight,
-        borderColor = Color(0x55FFFFFF)
+        accentColor = TgfyGoldSoft,
+        borderColor = Color.White.copy(alpha = 0.6f)
     )
 }
 
@@ -175,9 +180,9 @@ fun DesignedPassageCard(
             Canvas(modifier = Modifier.matchParentSize()) {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(spec.accentColor.copy(alpha = 0.14f), Color.Transparent),
+                        colors = listOf(spec.accentColor.copy(alpha = 0.28f), Color.Transparent),
                         center = Offset(size.width * 0.85f, size.height * 0.15f),
-                        radius = size.maxDimension * 0.65f
+                        radius = size.maxDimension * 0.72f
                     )
                 )
             }
@@ -211,7 +216,7 @@ fun DesignedPassageCard(
                     border = BorderStroke(0.75.dp, spec.accentColor.copy(alpha = 0.45f))
                 ) {
                     Text(
-                        text = post.category.uppercase(),
+                        text = post.categoryEnum().displayLabel.uppercase(),
                         color = spec.accentColor,
                         fontFamily = PlusJakartaSansFontFamily,
                         fontWeight = FontWeight.Bold,
@@ -246,7 +251,7 @@ fun DesignedPassageCard(
             }
 
             Text(
-                text = post.verseText.ifBlank { "Your Bible passage text will appear here as you design." },
+                text = post.verseText.ifBlank { "Your growth insight or daily affirmation will appear here." },
                 color = spec.primaryText.copy(alpha = if (post.verseText.isBlank()) 0.5f else 1f),
                 fontFamily = verseFontFamily,
                 fontStyle = verseFontStyle,
@@ -263,7 +268,7 @@ fun DesignedPassageCard(
 
             Text(
                 text = buildString {
-                    append(post.reference.ifBlank { "Book Chapter:Verse" })
+                    append(post.reference.ifBlank { "Title or Focus" })
                     if (post.translation.isNotBlank()) {
                         append("  •  ${post.translation}")
                     }
@@ -322,30 +327,21 @@ private fun PassageOrnamentHeader(
             Canvas(modifier = Modifier.size(34.dp)) {
                 val cx = size.width / 2f
                 val cy = size.height / 2f
-                val stroke = 2.dp.toPx()
-                drawLine(
+                drawCircle(
                     color = accentColor,
-                    start = Offset(cx, cy - 11.dp.toPx()),
-                    end = Offset(cx, cy + 12.dp.toPx()),
-                    strokeWidth = stroke,
-                    cap = StrokeCap.Round
+                    radius = 3.dp.toPx(),
+                    center = Offset(cx, cy)
                 )
-                drawLine(
-                    color = accentColor,
-                    start = Offset(cx - 7.dp.toPx(), cy - 3.dp.toPx()),
-                    end = Offset(cx + 7.dp.toPx(), cy - 3.dp.toPx()),
-                    strokeWidth = stroke,
-                    cap = StrokeCap.Round
-                )
-                for (angleDeg in listOf(-55, -28, 0, 28, 55)) {
-                    val rad = (angleDeg - 90) * PI / 180.0
-                    val r1 = 12.dp.toPx()
-                    val r2 = 16.dp.toPx()
+                for (i in 0 until 8) {
+                    val angleDeg = i * 45.0
+                    val rad = angleDeg * PI / 180.0
+                    val r1 = 6.dp.toPx()
+                    val r2 = if (i % 2 == 0) 14.dp.toPx() else 10.dp.toPx()
                     drawLine(
-                        color = accentColor.copy(alpha = 0.65f),
+                        color = accentColor.copy(alpha = if (i % 2 == 0) 0.9f else 0.55f),
                         start = Offset(cx + (r1 * cos(rad)).toFloat(), cy + (r1 * sin(rad)).toFloat()),
                         end = Offset(cx + (r2 * cos(rad)).toFloat(), cy + (r2 * sin(rad)).toFloat()),
-                        strokeWidth = 1.4.dp.toPx(),
+                        strokeWidth = 1.6.dp.toPx(),
                         cap = StrokeCap.Round
                     )
                 }

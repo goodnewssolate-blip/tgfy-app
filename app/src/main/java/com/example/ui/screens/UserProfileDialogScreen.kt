@@ -386,7 +386,7 @@ fun UserProfileDialogScreen(
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = "Become friends with ${profile.displayName} to see their Bible passages, site shares, and posts.",
+                                text = "Become friends with ${profile.displayName} to see their growth cards, resources, and posts.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center

@@ -141,7 +141,7 @@ fun SocialPostCard(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
-                        text = post.category,
+                        text = post.categoryEnum().displayLabel,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -349,13 +349,13 @@ fun SocialPostCard(
                         ) {
                             Icon(
                                 imageVector = if (isAmened) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = if (isAmened) "Remove Amen" else "Amen post",
+                                contentDescription = if (isAmened) "Remove Inspire" else "Inspire post",
                                 tint = if (isAmened) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (post.amenCount > 0) "Amen • ${post.amenCount}" else "Amen",
+                                text = if (post.amenCount > 0) "Inspire • ${post.amenCount}" else "Inspire",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (isAmened) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                             )

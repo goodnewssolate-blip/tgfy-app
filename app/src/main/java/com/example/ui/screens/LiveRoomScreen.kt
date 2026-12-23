@@ -198,7 +198,7 @@ fun LiveRoomScreen(
                             placeholder = {
                                 Text(
                                     if (isSuspended && !isAdmin) "Suspended from chat"
-                                    else "Write a live encouragement…"
+                                    else "Write a live comment…"
                                 )
                             },
                             enabled = !(isSuspended && !isAdmin),
@@ -217,7 +217,7 @@ fun LiveRoomScreen(
                                 .minimumInteractiveComponentSize()
                                 .testTag("live_amen_button")
                         ) {
-                            Icon(Icons.Filled.Favorite, contentDescription = "Amen reaction", modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Favorite, contentDescription = "Inspire reaction", modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("${room?.reactionCount ?: 0}")
                         }
@@ -388,7 +388,7 @@ fun LiveRoomScreen(
                                     }
                                 }
                                 Text(
-                                    text = "@${room.hostHandle} • ${room.category}",
+                                    text = "@${room.hostHandle} • ${com.example.data.PassageCategory.fromRaw(room.category).displayLabel}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -415,7 +415,7 @@ fun LiveRoomScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Pinned Scripture: ${room.pinnedVerse}",
+                                    text = "Pinned Note: ${room.pinnedVerse}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.padding(10.dp)
@@ -438,7 +438,7 @@ fun LiveRoomScreen(
                 if (messages.isEmpty()) {
                     item(key = "live_chat_empty") {
                         Text(
-                            text = "Live chat is open. Send an Amen or a prayer request!",
+                            text = "Live chat is open. Share a takeaway, goal, or question!",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -2,31 +2,43 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Crisp Black & White Editorial Monochrome Palette
-val EmeraldGreen = Color(0xFF111111)        // Primary ink black
-val ForestGreenDark = Color(0xFF000000)     // Deep obsidian black
-val EmeraldContainer = Color(0xFFEBEBEB)    // Soft light neutral container
-val JadeAccent = Color(0xFF2B2B2B)          // Secondary graphite black
-val JadeLight = Color(0xFFD4D4D4)           // Cool silver accent on dark surfaces
-val JadeContainer = Color(0xFFF0F0F0)       // Subtle mist container
+// Vibrant Gold, White & Red Blended Brand Palette
+val TgfyRedDeep = Color(0xFF7F1212)         // Deep royal crimson
+val TgfyRed = Color(0xFFC62828)             // Vibrant primary red
+val TgfyRedBright = Color(0xFFE53935)       // Energetic scarlet highlight
+val TgfyAmberBlend = Color(0xFFE07A1F)      // Smooth red-to-gold transition blend
+val TgfyGoldRich = Color(0xFFB8860B)        // Readable burnished gold for light surfaces
+val TgfyGold = Color(0xFFD4AF37)            // Classic radiant gold
+val TgfyGoldBright = Color(0xFFFFD54F)      // Bright luminous champagne gold
+val TgfyGoldSoft = Color(0xFFFFF3CC)        // Soft pale gold container wash
+val TgfyRoseSoft = Color(0xFFFDE7E7)        // Soft blush red container wash
+val TgfyWhiteWarm = Color(0xFFFFFBF5)       // Warm ivory-white editorial canvas
 
-val SagePine = Color(0xFF4A4A4A)            // Tertiary slate gray
-val SagePineContainer = Color(0xFFE5E5E5)   // Pale gray container
+// Semantic aliases kept compatible across existing screens
+val EmeraldGreen = TgfyRed                  // Primary rich crimson red
+val ForestGreenDark = TgfyRedDeep           // Deep royal red-burgundy
+val EmeraldContainer = TgfyGoldSoft         // Blended gold pill/chip container
+val JadeAccent = TgfyGoldRich               // Secondary radiant gold
+val JadeLight = TgfyGoldBright              // Bright gold accent on dark/red surfaces
+val JadeContainer = TgfyRoseSoft            // Soft rose-red secondary container
 
-val CrispBackground = Color(0xFFF8F8F8)     // Off-white editorial canvas
+val SagePine = TgfyAmberBlend               // Tertiary warm red-gold blend
+val SagePineContainer = Color(0xFFFFEAD6)   // Pale amber-gold container
+
+val CrispBackground = TgfyWhiteWarm         // Warm crisp white canvas
 val PureWhiteSurface = Color(0xFFFFFFFF)    // Pure crisp white cards
-val SoftMintSurface = Color(0xFFEFEFEF)     // Soft neutral elevated surface
-val CrispGreenOutline = Color(0xFFD4D4D4)   // Crisp monochrome hairline
-val InkCharcoal = Color(0xFF0E0E0E)         // Deep sharp body text
-val InkMuted = Color(0xFF5A5A5A)            // Balanced secondary gray text
+val SoftMintSurface = Color(0xFFFFF6E5)     // Champagne white elevated surface
+val CrispGreenOutline = Color(0xFFE8D1A0)   // Warm gold hairline border
+val InkCharcoal = Color(0xFF231616)         // Deep warm espresso-charcoal body text
+val InkMuted = Color(0xFF6B4E4E)            // Warm muted rose-brown secondary text
 
-// Dark Theme Tokens (Pure Obsidian & Crisp White)
-val DeepForestBackground = Color(0xFF050505)
-val DeepForestSurface = Color(0xFF101010)
-val DeepForestSurfaceVariant = Color(0xFF1C1C1C)
+// Dark Theme Tokens (Velvet Burgundy-Obsidian, Radiant Gold & Crisp White)
+val DeepForestBackground = Color(0xFF140909)
+val DeepForestSurface = Color(0xFF211010)
+val DeepForestSurfaceVariant = Color(0xFF311818)
 val CrispIvoryText = Color(0xFFFFFFFF)
-val CrispIvoryMuted = Color(0xFFB5B5B5)
-val DeepForestOutline = Color(0xFF2E2E2E)
+val CrispIvoryMuted = Color(0xFFE6D5C3)
+val DeepForestOutline = Color(0xFF5A3728)
 
-val CrimsonError = Color(0xFFB3261E)
-val CrimsonErrorDark = Color(0xFFF2B8B5)
+val CrimsonError = Color(0xFF9B1C1C)
+val CrimsonErrorDark = Color(0xFFFFB4AB)

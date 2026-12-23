@@ -97,7 +97,6 @@ import com.example.data.SocialPost
 import com.example.data.TgfyNotificationHelper
 import com.example.data.TgfyRepository
 import com.example.data.UserProfile
-import com.example.data.attemptAutoSignIn
 import com.example.data.authStateFlow
 import com.example.data.conversationIdBetween
 import com.example.data.signOut
@@ -118,7 +117,7 @@ import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.SavedScreen
 import com.example.ui.screens.SovereignAdminScreen
 import com.example.ui.screens.SovereignTab
-import com.example.ui.screens.TgfyAuthScreen
+import com.example.ui.screens.TgfyGuestShell
 import com.example.ui.screens.TgfyIntroScreen
 import com.example.ui.screens.UpdatesDashboardScreen
 import com.example.ui.screens.UserProfileDialogScreen
@@ -132,7 +131,6 @@ import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -212,7 +210,6 @@ fun AppNavigation(
     val scope = rememberCoroutineScope()
     val appContext = context.applicationContext
     val credentialManager by remember(context) { lazy { CredentialManager.create(context) } }
-    var authInstance by remember { mutableStateOf<FirebaseAuth?>(null) }
     var currentUser by remember { mutableStateOf<FirebaseUser?>(null) }
     var authInitialized by remember { mutableStateOf(false) }
     var showIntro by rememberSaveable { mutableStateOf(pendingDeepLink == null) }
@@ -232,7 +229,6 @@ fun AppNavigation(
             }
             a
         }
-        authInstance = resolvedAuth
         currentUser = resolvedAuth.currentUser
         authInitialized = true
         resolvedAuth.authStateFlow().collect { user ->
@@ -253,22 +249,6 @@ fun AppNavigation(
         }
     }
 
-    LaunchedEffect(showIntro, authInitialized, currentUser == null) {
-        val resolvedAuth = authInstance ?: return@LaunchedEffect
-        if (!showIntro && authInitialized && resolvedAuth.currentUser == null) {
-            delay(250L)
-            if (resolvedAuth.currentUser == null) {
-                attemptAutoSignIn(
-                    context = context,
-                    credentialManager = credentialManager,
-                    onAuthSuccess = {},
-                    onUnauthenticated = {},
-                    scope = scope
-                )
-            }
-        }
-    }
-
     Box(modifier = Modifier.fillMaxSize()) {
         if (showIntro) {
             TgfyIntroScreen(
@@ -278,12 +258,12 @@ fun AppNavigation(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black)
+                    .background(com.example.ui.theme.TgfyRedDeep)
             )
         } else {
             val user = currentUser
             if (user == null) {
-                TgfyAuthScreen(
+                TgfyGuestShell(
                     onAuthSuccess = {}
                 )
             } else {

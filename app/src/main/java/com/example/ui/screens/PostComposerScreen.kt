@@ -132,7 +132,7 @@ fun PostComposerScreen(
         )
     }
     var reference by rememberSaveable(initialPost?.id) { mutableStateOf(initialPost?.reference ?: "") }
-    var translation by rememberSaveable(initialPost?.id) { mutableStateOf(initialPost?.translation?.ifBlank { "NIV" } ?: "NIV") }
+    var translation by rememberSaveable(initialPost?.id) { mutableStateOf(initialPost?.translation?.ifBlank { "GROWTH" } ?: "GROWTH") }
     var verseText by rememberSaveable(initialPost?.id) { mutableStateOf(initialPost?.verseText ?: "") }
     var devotionalNote by rememberSaveable(initialPost?.id) { mutableStateOf(initialPost?.devotionalNote ?: "") }
     var category by remember(initialPost?.id) {
@@ -445,7 +445,7 @@ fun PostComposerScreen(
                         OutlinedTextField(
                             value = reference,
                             onValueChange = { reference = it.take(80) },
-                            label = { Text("Scripture Reference (e.g. John 3:16)") },
+                            label = { Text("Card Title or Focus (e.g. Stay Consistent)") },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
@@ -459,7 +459,7 @@ fun PostComposerScreen(
                                 .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            listOf("NIV", "ESV", "KJV", "NKJV", "NLT").forEach { ver ->
+                            listOf("GROWTH", "MINDSET", "HABIT", "FOCUS", "DAILY").forEach { ver ->
                                 FilterChip(
                                     selected = translation.equals(ver, ignoreCase = true),
                                     onClick = { translation = ver },
@@ -471,7 +471,7 @@ fun PostComposerScreen(
                         OutlinedTextField(
                             value = verseText,
                             onValueChange = { verseText = it.take(1200) },
-                            label = { Text("Passage Text") },
+                            label = { Text("Growth Insight or Quote") },
                             minLines = 3,
                             maxLines = 6,
                             shape = RoundedCornerShape(14.dp),
@@ -749,7 +749,7 @@ fun PostComposerScreen(
                         OutlinedTextField(
                             value = verseText,
                             onValueChange = { verseText = it.take(1200) },
-                            label = { Text("Bible Verse Quote (Optional)") },
+                            label = { Text("Growth Quote or Takeaway (Optional)") },
                             minLines = 2,
                             maxLines = 4,
                             shape = RoundedCornerShape(14.dp),
@@ -758,7 +758,7 @@ fun PostComposerScreen(
                         OutlinedTextField(
                             value = reference,
                             onValueChange = { reference = it.take(80) },
-                            label = { Text("Verse Reference (Optional)") },
+                            label = { Text("Title or Source (Optional)") },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -877,7 +877,7 @@ fun PostComposerScreen(
                         OutlinedTextField(
                             value = verseText,
                             onValueChange = { verseText = it.take(1200) },
-                            label = { Text("Bible Verse Quote (Optional)") },
+                            label = { Text("Growth Quote or Takeaway (Optional)") },
                             minLines = 2,
                             maxLines = 4,
                             shape = RoundedCornerShape(14.dp),
@@ -886,7 +886,7 @@ fun PostComposerScreen(
                         OutlinedTextField(
                             value = reference,
                             onValueChange = { reference = it.take(80) },
-                            label = { Text("Verse Reference (Optional)") },
+                            label = { Text("Title or Source (Optional)") },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -899,8 +899,8 @@ fun PostComposerScreen(
                     onValueChange = { devotionalNote = it.take(1200) },
                     label = {
                         Text(
-                            if (postType == PostType.THOUGHT) "What would you like to share?"
-                            else "Caption or Devotional Note"
+                            if (postType == PostType.THOUGHT) "What are you working on today?"
+                            else "Caption or Daily Takeaway"
                         )
                     },
                     minLines = 3,
@@ -922,7 +922,7 @@ fun PostComposerScreen(
                         FilterChip(
                             selected = category == cat,
                             onClick = { category = cat },
-                            label = { Text(cat.label) }
+                            label = { Text(cat.displayLabel) }
                         )
                     }
                 }

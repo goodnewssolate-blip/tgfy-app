@@ -221,7 +221,7 @@ fun WatchScreen(
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = "Short worship clips, testimonies, and encouragement videos posted by TGFY members appear here for vertical swiping.",
+                                text = "Short focus tips, routines, and growth videos posted by TGFY members appear here for vertical swiping.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -332,7 +332,7 @@ fun WatchScreen(
                                             textAlign = TextAlign.Center
                                         )
                                         Text(
-                                            text = "Start a live prayer, Bible study, or fellowship stream for your friends and community.",
+                                            text = "Start a live focus, coaching, or Q&A session for your friends and community.",
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             textAlign = TextAlign.Center
@@ -536,7 +536,7 @@ private fun ShortVideoReelPage(
         ) {
             ReelActionIcon(
                 icon = if (isAmened) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                label = if (post.amenCount > 0) post.amenCount.toString() else "Amen",
+                label = if (post.amenCount > 0) post.amenCount.toString() else "Inspire",
                 tint = if (isAmened) JadeLight else Color.White,
                 onClick = onToggleAmen
             )
@@ -606,7 +606,7 @@ private fun ShortVideoReelPage(
                         }
                     }
                     Text(
-                        text = "@${post.authorHandle} • ${post.category}",
+                        text = "@${post.authorHandle} • ${com.example.data.PassageCategory.fromRaw(post.category).displayLabel}",
                         style = MaterialTheme.typography.labelMedium,
                         color = Color.White.copy(alpha = 0.8f)
                     )
@@ -804,7 +804,7 @@ private fun LiveRoomPreviewCard(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "${room.hostName} (@${room.hostHandle}) • ${room.category}",
+                                text = "${room.hostName} (@${room.hostHandle}) • ${com.example.data.PassageCategory.fromRaw(room.category).displayLabel}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
